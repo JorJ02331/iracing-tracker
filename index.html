@@ -48,6 +48,8 @@
       filter: drop-shadow(0 0 6px rgba(147, 197, 253, 0.35));
     }
   </style>
+<link rel="manifest" href="./manifest.json" />
+  <script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }</script>  
 </head>
 <body class="min-h-screen bg-surface-950 text-slate-100 antialiased selection:bg-blue-500/30 selection:text-blue-200">
   <div id="app" class="mx-auto flex min-h-screen w-full max-w-xl flex-col pb-10">
