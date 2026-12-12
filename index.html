@@ -52,11 +52,29 @@
 <body class="min-h-screen bg-surface-950 text-slate-100 antialiased selection:bg-blue-500/30 selection:text-blue-200">
   <div id="app" class="mx-auto flex min-h-screen w-full max-w-xl flex-col pb-10">
     <header class="glass-header sticky top-0 z-30 border-b border-slate-800/80 px-3.5 py-2.5">
-      <div class="flex items-center justify-between gap-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Тумблер режима: Неделя / Сезон -->
+        <button
+          id="viewModeSwitch"
+          type="button"
+          aria-label="Переключить режим Неделя / Сезон"
+          aria-pressed="false"
+          class="relative grid w-[132px] shrink-0 cursor-pointer grid-cols-2 items-center rounded-xl border border-white/15 bg-surface-850 p-1 shadow-inner active:scale-[0.98]"
+        >
+          <span
+            id="viewModeThumb"
+            style="transform: translateX(0%)"
+            class="pill-thumb pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg bg-white shadow-sm"
+          ></span>
+          <span id="viewModeWeekLabel" class="relative z-10 py-1 text-center text-xs font-extrabold text-slate-950 transition-colors">Неделя</span>
+          <span id="viewModeSeasonLabel" class="relative z-10 py-1 text-center text-xs font-semibold text-slate-300 transition-colors">Сезон</span>
+        </button>
+
+        <!-- Селектор недели (активен в режиме "Неделя") -->
         <select
           id="customWeekSelect"
           aria-label="Выбор недели сезона"
-          class="min-w-0 flex-1 rounded-xl border border-slate-700/80 bg-surface-850 px-3 py-2 text-xs font-semibold text-white focus:border-blue-500 focus:outline-none"
+          class="min-w-0 flex-1 rounded-xl border border-slate-700/80 bg-surface-850 px-2.5 py-2 text-xs font-semibold text-white focus:border-blue-500 focus:outline-none"
         ></select>
 
         <!-- Скрытый input для ручной загрузки meta.json при открытии через file:// -->
@@ -64,12 +82,12 @@
         <button
           id="loadMetaFileBtn"
           type="button"
-          title="Подгрузить meta.json"
-          aria-label="Статус обновления meta.json"
-          class="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-700/80 bg-surface-850 px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-surface-800 active:scale-95"
+          title="Загрузить файл данных (meta.json)"
+          aria-label="Статус данных машин"
+          class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-700/80 bg-surface-850 px-2.5 py-2 text-xs font-medium text-slate-300 transition hover:bg-surface-800 active:scale-95"
         >
           <span id="metaSyncDot" class="h-2 w-2 shrink-0 rounded-full bg-slate-500"></span>
-          <span id="metaUpdatedLabel" class="whitespace-nowrap">Мета: —</span>
+          <span id="metaUpdatedLabel" class="hidden whitespace-nowrap text-[11px] text-slate-300"></span>
         </button>
       </div>
     </header>
@@ -250,6 +268,7 @@
         switchMode: 'open',
         name: 'GT3 Sprint Series by Simucube',
         shortName: 'GT3 Sprint',
+        category: 'gt3-sprint',
         badge: 'B · 40 мин',
         accent: 'from-blue-600/20 to-indigo-950/30',
         scheduleType: 'interval',
@@ -280,6 +299,7 @@
         switchMode: 'fixed',
         name: 'GT3 Challenge Fixed by Fanatec',
         shortName: 'GT3 Fixed',
+        category: 'gt3-sprint',
         badge: 'B · 20 мин',
         accent: 'from-sky-600/20 to-slate-900/40',
         scheduleType: 'interval',
@@ -310,6 +330,7 @@
         switchMode: 'open',
         name: 'IMSA iRacing Series',
         shortName: 'IMSA Open',
+        category: 'endurance-imsa',
         badge: 'A · 45 мин',
         accent: 'from-red-600/20 to-slate-900/40',
         scheduleType: 'interval',
@@ -340,6 +361,7 @@
         switchMode: 'fixed',
         name: 'IMSA iRacing Series Fixed',
         shortName: 'IMSA Fixed',
+        category: 'endurance-imsa',
         badge: 'A · 35 мин',
         accent: 'from-orange-600/20 to-slate-900/40',
         scheduleType: 'interval',
@@ -367,9 +389,11 @@
         switchGroup: 'regional',
         switchType: 'region',
         groupTitle: 'GT3 Regional',
+        regionTag: 'EU',
         switchMode: 'eu',
         name: 'GT3 Regional Tour - Europe',
         shortName: 'GT3 Europe',
+        category: 'gt3-regional',
         badge: 'B · 20 мин',
         accent: 'from-indigo-600/20 to-slate-900/40',
         scheduleType: 'interval',
@@ -397,9 +421,11 @@
         switchGroup: 'regional',
         switchType: 'region',
         groupTitle: 'GT3 Regional',
+        regionTag: 'US',
         switchMode: 'us',
         name: 'GT3 Regional Tour - Americas',
         shortName: 'GT3 Americas',
+        category: 'gt3-regional',
         badge: 'B · 20 мин',
         accent: 'from-rose-600/20 to-slate-900/40',
         scheduleType: 'interval',
@@ -427,9 +453,11 @@
         switchGroup: 'regional',
         switchType: 'region',
         groupTitle: 'GT3 Regional',
+        regionTag: 'AP',
         switchMode: 'ap',
         name: 'GT3 Regional Tour - Asia Pacific',
         shortName: 'GT3 Asia Pacific',
+        category: 'gt3-regional',
         badge: 'B · 20 мин',
         accent: 'from-emerald-600/20 to-slate-900/40',
         scheduleType: 'interval',
@@ -456,6 +484,7 @@
         id: 'gt-endurance-3h',
         name: 'GT Endurance Series by Simucube',
         shortName: 'GT Endo 3h',
+        category: 'endura',
         badge: 'Team · 3 ч',
         accent: 'from-amber-600/20 to-stone-950/40',
         scheduleType: 'slots',
@@ -484,6 +513,7 @@
         id: 'imsa-endurance',
         name: 'IMSA Endurance Series',
         shortName: 'IMSA Endo',
+        category: 'endura',
         badge: 'Team · 2ч 40м · Раз в 2 нед.',
         accent: 'from-purple-600/20 to-slate-900/40',
         scheduleType: 'slots',
@@ -508,6 +538,7 @@
         id: 'global-endurance',
         name: 'Global Endurance Tour',
         shortName: 'GET 6h',
+        category: 'endura',
         badge: 'Team · 6 ч · Раз в 2 нед.',
         accent: 'from-teal-600/20 to-slate-900/40',
         scheduleType: 'slots',
@@ -530,11 +561,14 @@
     ];
 
     const STORAGE_KEYS = {
-      API_META_CACHE: 'ir2027s1_api_meta_cache_v2',
+      API_META_CACHE: 'ir2027s1_api_meta_cache_v3',
       SWITCH_MODES: 'ir2027s1_switch_modes_v1',
+      VIEW_MODE: 'ir2027s1_view_mode_v1',
     };
 
     const state = {
+      viewMode: 'week', // 'week' | 'season'
+      currentSeasonWeek: 1,
       baseWeek: 1,
       apiMeta: {},
       metaUpdatedAt: null,
@@ -557,24 +591,25 @@
       return detected;
     }
 
-    function extractMetaTimestamp(payload) {
-      if (!payload || typeof payload !== 'object') return null;
-      return (
-        payload.updated_at ||
-        payload.updatedAt ||
-        payload.generated_at ||
-        payload.generatedAt ||
-        payload.timestamp ||
-        payload.last_updated ||
-        null
-      );
+    function extractMetaTimestamp(payload, fallbackHeader) {
+      if (payload && typeof payload === 'object') {
+        const raw =
+          payload.updated_at ||
+          payload.updatedAt ||
+          payload.generated_at ||
+          payload.generatedAt ||
+          payload.timestamp ||
+          payload.last_updated;
+        if (raw) return raw;
+      }
+      return fallbackHeader || null;
     }
 
     function formatMetaUpdatedText(rawTs) {
-      if (!rawTs) return 'Мета: ок';
+      if (!rawTs) return '';
       const parsed = new Date(rawTs);
       if (Number.isNaN(parsed.getTime())) {
-        return 'Мета: ' + String(rawTs).slice(0, 16);
+        return String(rawTs).slice(0, 16);
       }
       const now = new Date();
       const sameDay =
@@ -583,13 +618,13 @@
         parsed.getDate() === now.getDate();
       const timePart = parsed.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
       if (sameDay) {
-        return 'Мета: ' + timePart;
+        return timePart;
       }
       const datePart = parsed.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
-      return 'Мета: ' + datePart + ', ' + timePart;
+      return datePart + ', ' + timePart;
     }
 
-    function applyMetaPayload(payload) {
+    function applyMetaPayload(payload, fallbackHeader) {
       if (!payload || typeof payload !== 'object') return false;
       const seriesBlock = payload.series && typeof payload.series === 'object' ? payload.series : payload;
       const parsed = {};
@@ -603,7 +638,7 @@
       });
       if (Object.keys(parsed).length === 0) return false;
       state.apiMeta = parsed;
-      state.metaUpdatedAt = extractMetaTimestamp(payload) || new Date().toISOString();
+      state.metaUpdatedAt = extractMetaTimestamp(payload, fallbackHeader);
       try {
         localStorage.setItem(
           STORAGE_KEYS.API_META_CACHE,
@@ -623,7 +658,14 @@
           : 'h-2 w-2 shrink-0 rounded-full bg-slate-500';
       }
       if (label) {
-        label.textContent = ok ? formatMetaUpdatedText(state.metaUpdatedAt) : 'Мета: —';
+        const formatted = ok ? formatMetaUpdatedText(state.metaUpdatedAt) : '';
+        if (formatted) {
+          label.textContent = formatted;
+          label.classList.remove('hidden');
+        } else {
+          label.textContent = '';
+          label.classList.add('hidden');
+        }
       }
     }
 
@@ -631,15 +673,20 @@
       try {
         const resp = await fetch('./meta.json?t=' + Date.now(), { cache: 'no-store' });
         if (!resp.ok) return;
+        const lastMod = resp.headers.get('Last-Modified');
         const data = await resp.json();
-        if (applyMetaPayload(data)) {
-          renderSeriesFeed();
+        if (applyMetaPayload(data, lastMod)) {
+          renderMain();
         }
       } catch (err) {}
     }
 
     function loadSavedState() {
       try {
+        const savedView = localStorage.getItem(STORAGE_KEYS.VIEW_MODE);
+        if (savedView === 'week' || savedView === 'season') {
+          state.viewMode = savedView;
+        }
         const savedModes = localStorage.getItem(STORAGE_KEYS.SWITCH_MODES);
         if (savedModes) {
           const parsedModes = JSON.parse(savedModes);
@@ -678,6 +725,50 @@
       } catch (err) {}
     }
 
+    function syncViewModeUI() {
+      const isSeason = state.viewMode === 'season';
+      const thumb = document.getElementById('viewModeThumb');
+      const weekLbl = document.getElementById('viewModeWeekLabel');
+      const seasonLbl = document.getElementById('viewModeSeasonLabel');
+      const selectEl = document.getElementById('customWeekSelect');
+      const metaBtn = document.getElementById('loadMetaFileBtn');
+      const switchBtn = document.getElementById('viewModeSwitch');
+
+      if (thumb) {
+        thumb.style.transform = isSeason ? 'translateX(100%)' : 'translateX(0%)';
+      }
+      if (switchBtn) {
+        switchBtn.setAttribute('aria-pressed', isSeason ? 'true' : 'false');
+      }
+      if (weekLbl) {
+        weekLbl.className = !isSeason
+          ? 'relative z-10 py-1 text-center text-xs font-extrabold text-slate-950 transition-colors'
+          : 'relative z-10 py-1 text-center text-xs font-semibold text-slate-300 transition-colors';
+      }
+      if (seasonLbl) {
+        seasonLbl.className = isSeason
+          ? 'relative z-10 py-1 text-center text-xs font-extrabold text-slate-950 transition-colors'
+          : 'relative z-10 py-1 text-center text-xs font-semibold text-slate-300 transition-colors';
+      }
+      if (selectEl) {
+        selectEl.classList.toggle('hidden', isSeason);
+      }
+      if (metaBtn) {
+        metaBtn.classList.toggle('hidden', isSeason);
+      }
+    }
+
+    function toggleViewMode() {
+      state.viewMode = state.viewMode === 'week' ? 'season' : 'week';
+      try {
+        localStorage.setItem(STORAGE_KEYS.VIEW_MODE, state.viewMode);
+      } catch (e) {}
+      syncViewModeUI();
+      setTimeout(() => {
+        renderMain();
+      }, 140);
+    }
+
     function animateAndUpdateSwitch(group, nextMode, event) {
       if (event) {
         event.stopPropagation();
@@ -698,7 +789,7 @@
       }
 
       setTimeout(() => {
-        renderSeriesFeed();
+        renderMain();
       }, 170);
     }
 
@@ -779,6 +870,14 @@
         return { track: series.tracks[roundIndex] || 'Трасса уточняется', roundIndex, isOffWeek: false };
       }
       return { track: series.tracks[seasonWeek] || 'Трасса уточняется', roundIndex: seasonWeek, isOffWeek: false };
+    }
+
+    function hasImsaEnduranceOnWeek(seasonWeek, trackName) {
+      const imsaEndo = SERIES_DATA.find((s) => s.id === 'imsa-endurance');
+      if (!imsaEndo) return false;
+      const info = getTrackForSeasonWeek(imsaEndo, seasonWeek);
+      if (!info || info.isOffWeek) return false;
+      return info.track === trackName;
     }
 
     function getMetaCars(series) {
@@ -928,8 +1027,10 @@
       );
     }
 
-    function renderSeriesFeed() {
+    function renderWeekFeed() {
       const feedEl = document.getElementById('seriesFeed');
+      feedEl.className = 'flex flex-col gap-2.5 px-3.5 pt-3';
+
       const currentW = state.baseWeek;
       const nextW = currentW < 12 ? currentW + 1 : null;
       const cards = buildFeedCards();
@@ -1029,6 +1130,118 @@
         .join('');
     }
 
+    function buildSeasonTiles() {
+      const startWeek = state.currentSeasonWeek;
+      const tiles = [];
+
+      // Представители регулярных серий (без дублирования Open/Fixed и без endura)
+      const candidates = [
+        SERIES_DATA.find((s) => s.id === 'gt3-sprint'),
+        SERIES_DATA.find((s) => s.id === 'imsa-open'),
+        SERIES_DATA.find((s) => s.id === 'gt3-eu'),
+        SERIES_DATA.find((s) => s.id === 'gt3-am'),
+        SERIES_DATA.find((s) => s.id === 'gt3-ap'),
+      ].filter(Boolean);
+
+      for (let w = startWeek; w <= 12; w++) {
+        candidates.forEach((series) => {
+          const info = getTrackForSeasonWeek(series, w);
+          if (!info || info.isOffWeek) return;
+          const profile = TRACK_PROFILES[info.track];
+          if (!profile || !profile.img) return;
+
+          const isImsa = series.category === 'endurance-imsa';
+          const hasEndo = isImsa && hasImsaEnduranceOnWeek(w, info.track);
+          const seriesLabel = series.regionTag
+            ? 'GT3 · ' + series.regionTag
+            : series.groupTitle || series.shortName;
+
+          tiles.push({
+            week: w,
+            isCurrent: w === startWeek,
+            series,
+            seriesLabel,
+            trackName: info.track,
+            trackMeta: profile,
+            hasEndo,
+          });
+        });
+      }
+
+      return tiles;
+    }
+
+    function renderSeasonGrid() {
+      const feedEl = document.getElementById('seriesFeed');
+      feedEl.className = 'grid grid-cols-2 gap-2.5 px-3.5 pt-3';
+
+      const tiles = buildSeasonTiles();
+
+      if (tiles.length === 0) {
+        feedEl.className = 'flex flex-col gap-2.5 px-3.5 pt-3';
+        feedEl.innerHTML =
+          '<div class="rounded-2xl border border-dashed border-slate-800 bg-surface-900/60 p-6 text-center">' +
+            '<p class="text-sm font-semibold text-slate-200">Нет предстоящих трасс с превью</p>' +
+          '</div>';
+        return;
+      }
+
+      feedEl.innerHTML = tiles
+        .map(({ week, isCurrent, series, seriesLabel, trackName, trackMeta, hasEndo }) => {
+          const cardBorder = isCurrent
+            ? 'border-blue-500/60 shadow-[0_0_0_1px_rgba(59,130,246,0.25)]'
+            : 'border-slate-800 hover:border-slate-700';
+
+          const nowPill = isCurrent
+            ? '<span class="rounded bg-blue-500 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-white">Сейчас</span>'
+            : '';
+
+          const endoPill = hasEndo
+            ? '<span class="shrink-0 rounded-md border border-purple-400/40 bg-purple-500/20 px-1.5 py-0.5 text-[10px] font-bold text-purple-200">+ Endo</span>'
+            : '';
+
+          return (
+            '<article onclick="openSeasonScheduleModal(\'' + series.id + '\')" role="button" tabindex="0" ' +
+              'class="flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border bg-surface-900 transition active:scale-[0.98] ' + cardBorder + '">' +
+              '<div class="bg-gradient-to-br ' + series.accent + ' flex h-full flex-col justify-between p-2.5">' +
+                '<div>' +
+                  '<div class="flex items-center justify-between gap-1">' +
+                    '<div class="flex items-center gap-1 text-[11px] font-bold text-blue-400">' +
+                      '<span>W' + week + '</span>' +
+                      '<span class="text-slate-500">·</span>' +
+                      '<span class="text-slate-300 font-medium">' + formatWeekDate(week) + '</span>' +
+                    '</div>' +
+                    nowPill +
+                  '</div>' +
+                  '<div class="mt-2 flex h-20 w-full items-center justify-center rounded-xl border border-white/10 bg-[#0b101b] p-1.5">' +
+                    '<img src="' + escapeHtml(trackMeta.img) + '" alt="" loading="lazy" ' +
+                      'class="max-h-full max-w-full object-contain" ' +
+                      'onerror="this.style.display=\'none\'" />' +
+                  '</div>' +
+                  '<div class="mt-2 flex items-center gap-1.5">' +
+                    '<span class="text-sm leading-none">' + trackMeta.country + '</span>' +
+                    '<p class="truncate text-xs font-extrabold text-white">' + escapeHtml(trackMeta.short) + '</p>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="mt-2 flex items-center justify-between gap-1 border-t border-white/10 pt-1.5">' +
+                  '<span class="truncate text-[11px] font-bold text-slate-200">' + escapeHtml(seriesLabel) + '</span>' +
+                  endoPill +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        })
+        .join('');
+    }
+
+    function renderMain() {
+      if (state.viewMode === 'season') {
+        renderSeasonGrid();
+      } else {
+        renderWeekFeed();
+      }
+    }
+
     function openSeasonScheduleModal(seriesId) {
       const series = SERIES_DATA.find((s) => s.id === seriesId);
       if (!series) return;
@@ -1037,7 +1250,7 @@
       document.getElementById('seasonScheduleTiming').textContent = series.scheduleText;
       document.getElementById('seasonScheduleTitle').textContent = series.name;
 
-      const currentW = state.baseWeek;
+      const currentW = state.viewMode === 'season' ? state.currentSeasonWeek : state.baseWeek;
       const nextW = currentW < 12 ? currentW + 1 : null;
       const listEl = document.getElementById('seasonScheduleList');
 
@@ -1109,6 +1322,8 @@
     }
 
     function bindEvents() {
+      document.getElementById('viewModeSwitch').addEventListener('click', toggleViewMode);
+
       document.getElementById('loadMetaFileBtn').addEventListener('click', () => {
         document.getElementById('metaFileInput').click();
       });
@@ -1120,8 +1335,9 @@
         reader.onload = () => {
           try {
             const parsed = JSON.parse(String(reader.result || '{}'));
-            if (applyMetaPayload(parsed)) {
-              renderSeriesFeed();
+            const fileTime = file.lastModified ? new Date(file.lastModified).toISOString() : null;
+            if (applyMetaPayload(parsed, fileTime)) {
+              renderMain();
             }
           } catch (err) {
             alert('Не удалось прочитать meta.json');
@@ -1140,21 +1356,26 @@
         const parsed = parseInt(e.target.value, 10);
         if (!Number.isNaN(parsed) && parsed >= 1 && parsed <= 12) {
           state.baseWeek = parsed;
-          renderSeriesFeed();
+          renderMain();
         }
       });
     }
 
     (function init() {
       loadSavedState();
-      state.baseWeek = detectCurrentSeasonWeek();
+      const detected = detectCurrentSeasonWeek();
+      state.currentSeasonWeek = detected;
+      state.baseWeek = detected;
       renderWeekSelect();
-      renderSeriesFeed();
+      syncViewModeUI();
+      renderMain();
       bindEvents();
       tryAutoLoadMetaJson();
 
       setInterval(() => {
-        renderSeriesFeed();
+        if (state.viewMode === 'week') {
+          renderWeekFeed();
+        }
       }, 60000);
     })();
   </script>
