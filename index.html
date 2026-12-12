@@ -280,6 +280,11 @@
       }
     };
 
+    // Опорные часы по UTC привязаны к реальным стартам по МСК (UTC+3):
+    // 21:00 МСК = 18:00 UTC (чётные часы UTC: anchorUtcHour = 0)
+    // 20:15 / 22:15 МСК = 17:15 / 19:15 UTC (нечётные часы UTC: anchorUtcHour = 1)
+    // 14:45 МСК = 11:45 UTC (нечётные часы UTC: anchorUtcHour = 1)
+    // 15:45 МСК = 12:45 UTC (чётные часы UTC: anchorUtcHour = 0)
     const SERIES_DATA = [
       {
         id: 'gt3-sprint',
@@ -290,6 +295,7 @@
         accent: 'from-blue-600/20 to-indigo-950/30',
         scheduleType: 'interval',
         intervalHours: 2,
+        anchorUtcHour: 0,
         minuteOffset: 0,
         scheduleText: 'Каждые 2 ч в :00',
         tracks: {
@@ -316,6 +322,7 @@
         accent: 'from-sky-600/20 to-slate-900/40',
         scheduleType: 'interval',
         intervalHours: 2,
+        anchorUtcHour: 1,
         minuteOffset: 15,
         scheduleText: 'Каждые 2 ч в :15',
         tracks: {
@@ -371,6 +378,7 @@
         accent: 'from-indigo-600/20 to-slate-900/40',
         scheduleType: 'interval',
         intervalHours: 1,
+        anchorUtcHour: 0,
         minuteOffset: 45,
         scheduleText: 'Каждый час в :45',
         tracks: {
@@ -397,6 +405,7 @@
         accent: 'from-rose-600/20 to-slate-900/40',
         scheduleType: 'interval',
         intervalHours: 1,
+        anchorUtcHour: 0,
         minuteOffset: 45,
         scheduleText: 'Каждый час в :45',
         tracks: {
@@ -423,6 +432,7 @@
         accent: 'from-emerald-600/20 to-slate-900/40',
         scheduleType: 'interval',
         intervalHours: 1,
+        anchorUtcHour: 0,
         minuteOffset: 45,
         scheduleText: 'Каждый час в :45',
         tracks: {
@@ -449,6 +459,7 @@
         accent: 'from-red-600/20 to-slate-900/40',
         scheduleType: 'interval',
         intervalHours: 2,
+        anchorUtcHour: 0,
         minuteOffset: 45,
         scheduleText: 'Каждые 2 ч в :45',
         tracks: {
@@ -475,6 +486,7 @@
         accent: 'from-orange-600/20 to-slate-900/40',
         scheduleType: 'interval',
         intervalHours: 2,
+        anchorUtcHour: 1,
         minuteOffset: 45,
         scheduleText: 'Каждые 2 ч в :45',
         tracks: {
@@ -649,12 +661,17 @@
     function getNextStartInfo(series) {
       const now = new Date();
       if (series.scheduleType === 'interval') {
+        const interval = Math.max(1, Number(series.intervalHours) || 1);
+        const anchor = (((Number(series.anchorUtcHour) || 0) % interval) + interval) % interval;
         const candidate = new Date(now);
-        candidate.setSeconds(0, 0);
-        candidate.setMinutes(series.minuteOffset);
-        if (candidate <= now) candidate.setHours(candidate.getHours() + 1);
-        if (series.intervalHours === 2) {
-          while (candidate.getUTCHours() % 2 !== 0) candidate.setHours(candidate.getHours() + 1);
+        candidate.setUTCMinutes(series.minuteOffset, 0, 0);
+        if (candidate <= now) {
+          candidate.setUTCHours(candidate.getUTCHours() + 1);
+        }
+        if (interval > 1) {
+          while (candidate.getUTCHours() % interval !== anchor) {
+            candidate.setUTCHours(candidate.getUTCHours() + 1);
+          }
         }
         const diffMs = candidate - now;
         const diffMins = Math.max(1, Math.round(diffMs / 60000));
@@ -750,9 +767,8 @@
     function renderWeekSelect() {
       const selectEl = document.getElementById('customWeekSelect');
       selectEl.innerHTML = SEASON_WEEKS.map((w) => {
-        const nextNum = w.week < 12 ? 'W' + (w.week + 1) : 'Финал';
         const selectedAttr = state.baseWeek === w.week ? ' selected' : '';
-        return '<option value="' + w.week + '"' + selectedAttr + '>W' + w.week + ' (' + formatWeekDate(w.week) + ') → ' + nextNum + '</option>';
+        return '<option value="' + w.week + '"' + selectedAttr + '>Неделя ' + w.week + ' (' + formatWeekDate(w.week) + ')</option>';
       }).join('');
     }
 
