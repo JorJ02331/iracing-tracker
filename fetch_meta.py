@@ -27,7 +27,7 @@ MULTICLASS_SERIES_IDS = {
 }
 
 CAR_NAMES = {
-    132: "BMW M4 GT3 EVO",
+    132: "BMW M4",
     220: "Lamborghini",
     184: "Corvette",
     194: "Acura",
@@ -37,6 +37,7 @@ CAR_NAMES = {
     176: "Audi",
     173: "Ferrari",
     206: "Aston",
+    185: "Ford",
 }
 
 GT3_CAR_IDS = set(CAR_NAMES.keys())
