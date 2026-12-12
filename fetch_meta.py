@@ -29,7 +29,6 @@ CAR_NAMES = {
     169: "Porsche",
     176: "Audi",
     173: "Ferrari",
-    173: "Ferrari",
 }
 
 HEADERS = {
