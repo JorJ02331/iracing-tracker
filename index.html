@@ -280,11 +280,6 @@
       }
     };
 
-    // Порядок в массиве определяет порядок отображения на главном экране:
-    // 1) GT3 (пара Open / Fixed)
-    // 2) IMSA (пара Open / Fixed)
-    // 3) Региональные GT3 (Europe, Americas, Asia Pacific)
-    // 4) Эндурансы (GT Endo 3h, IMSA Endo, GET 6h)
     const SERIES_DATA = [
       {
         id: 'gt3-sprint',
@@ -521,7 +516,7 @@
         name: 'IMSA Endurance Series',
         shortName: 'IMSA Endo',
         category: 'endura',
-        badge: 'Team · 2ч 40м',
+        badge: 'Team · 2ч 40м · Раз в 2 нед.',
         accent: 'from-purple-600/20 to-slate-900/40',
         scheduleType: 'slots',
         biweekly: true,
@@ -546,7 +541,7 @@
         name: 'Global Endurance Tour',
         shortName: 'GET 6h',
         category: 'endura',
-        badge: 'Team · 6 ч',
+        badge: 'Team · 6 ч · Раз в 2 нед.',
         accent: 'from-teal-600/20 to-slate-900/40',
         scheduleType: 'slots',
         biweekly: true,
@@ -730,7 +725,10 @@
           const m = diffMins % 60;
           countdownStr = m > 0 ? 'через ' + h + ' ч ' + m + ' м' : 'через ' + h + ' ч';
         }
-        return { scheduleLabel: series.scheduleText, nextLabel: timeStr + ' (' + countdownStr + ')' };
+        return {
+          timingText: timeStr + ' · ' + countdownStr,
+          isSlots: false,
+        };
       }
 
       if (series.scheduleType === 'slots' && Array.isArray(series.slotsUtc)) {
@@ -740,10 +738,13 @@
           const m = String(slot.minute).padStart(2, '0');
           return (dayRu[slot.day] || slot.day) + ' ' + h + ':' + m;
         });
-        return { scheduleLabel: series.biweekly ? 'Раз в 2 нед.' : 'Уикенд', nextLabel: formatted.join(' · ') };
+        return {
+          timingText: formatted.join(' · '),
+          isSlots: true,
+        };
       }
 
-      return { scheduleLabel: series.scheduleText, nextLabel: '' };
+      return { timingText: '', isSlots: false };
     }
 
     function getTrackForSeasonWeek(series, seasonWeek) {
@@ -880,11 +881,11 @@
 
       return (
         '<div onclick="event.stopPropagation()" onkeydown="event.stopPropagation()" ' +
-          'class="inline-flex shrink-0 items-center rounded-xl border border-white/10 bg-black/40 p-0.5 text-[11px]" role="group" aria-label="Режим серии">' +
+          'class="inline-flex shrink-0 items-center rounded-xl border border-white/15 bg-black/45 p-1 text-xs" role="group" aria-label="Режим серии">' +
           '<button type="button" onclick="setPairMode(\'' + pairGroup + '\', \'open\', event)" ' +
-            'class="rounded-lg px-2 py-0.5 transition active:scale-95 ' + openCls + '">Open</button>' +
+            'class="rounded-lg px-3 py-1 transition active:scale-95 ' + openCls + '">Open</button>' +
           '<button type="button" onclick="setPairMode(\'' + pairGroup + '\', \'fixed\', event)" ' +
-            'class="rounded-lg px-2 py-0.5 transition active:scale-95 ' + fixedCls + '">Fixed</button>' +
+            'class="rounded-lg px-3 py-1 transition active:scale-95 ' + fixedCls + '">Fixed</button>' +
         '</div>'
       );
     }
@@ -960,19 +961,22 @@
                 '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />' +
               '</svg>';
 
+          const timingColorClass = startInfo.isSlots ? 'text-slate-300' : 'text-emerald-300';
+
           return (
             '<article onclick="openSeasonScheduleModal(\'' + series.id + '\')" role="button" tabindex="0" class="cursor-pointer overflow-hidden rounded-2xl border border-slate-800 bg-surface-900 shadow-sm transition hover:border-slate-700 active:scale-[0.99]">' +
               '<div class="bg-gradient-to-br ' + series.accent + ' p-3">' +
                 '<div class="flex items-center justify-between gap-2">' +
-                  '<div class="flex min-w-0 items-center gap-2">' +
-                    '<h2 class="truncate text-sm font-extrabold text-white">' + escapeHtml(title) + '</h2>' +
-                    '<span class="shrink-0 rounded-md border border-white/10 bg-black/30 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">' + escapeHtml(series.badge) + '</span>' +
+                  '<div class="min-w-0 flex-1">' +
+                    '<div class="flex items-center gap-2">' +
+                      '<h2 class="truncate text-sm font-extrabold text-white">' + escapeHtml(title) + '</h2>' +
+                      '<span class="shrink-0 rounded-md border border-white/10 bg-black/30 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">' + escapeHtml(series.badge) + '</span>' +
+                    '</div>' +
+                    '<div class="mt-1 truncate text-xs font-semibold ' + timingColorClass + '">' +
+                      escapeHtml(startInfo.timingText) +
+                    '</div>' +
                   '</div>' +
                   rightControlsHtml +
-                '</div>' +
-                '<div class="mt-1 flex items-center justify-between gap-2 text-[11px]">' +
-                  '<span class="text-slate-300">' + escapeHtml(startInfo.scheduleLabel) + '</span>' +
-                  '<span class="font-semibold text-emerald-300">' + escapeHtml(startInfo.nextLabel) + '</span>' +
                 '</div>' +
                 '<div class="mt-2.5 flex min-h-[70px] items-center justify-between gap-3 rounded-xl border border-white/10 bg-surface-950/75 px-3 py-2">' +
                   '<div class="min-w-0 flex-1">' +
