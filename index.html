@@ -53,7 +53,7 @@
   <div id="app" class="mx-auto flex min-h-screen w-full max-w-xl flex-col pb-10">
     <header class="glass-header sticky top-0 z-30 border-b border-slate-800/80 px-3.5 py-2.5">
       <div class="flex items-center justify-between gap-2">
-        <!-- Тумблер режима: Неделя / Сезон -->
+        <!-- Тумблер режима: Неделя / Сезон (всегда стартует в режиме "Неделя") -->
         <button
           id="viewModeSwitch"
           type="button"
@@ -162,7 +162,7 @@
         country: '🇺🇸', short: 'Laguna Seca', img: './tracks/laguna-seca.jpeg'
       },
       'Autódromo José Carlos Pace - Grand Prix': {
-        country: '🇧🇷', short: 'Interlagos', img: './tracks/interlagos.jpeg'
+        country: '🇧🇷', short: 'Interlagos'
       },
       'Mount Panorama Circuit': {
         country: '🇦🇺', short: 'Bathurst', img: './tracks/bathurst.jpeg'
@@ -563,11 +563,11 @@
     const STORAGE_KEYS = {
       API_META_CACHE: 'ir2027s1_api_meta_cache_v3',
       SWITCH_MODES: 'ir2027s1_switch_modes_v1',
-      VIEW_MODE: 'ir2027s1_view_mode_v1',
+      SEASON_PICKS: 'ir2027s1_season_picks_v1',
     };
 
     const state = {
-      viewMode: 'week', // 'week' | 'season'
+      viewMode: 'week', // всегда стартуем с 'week'
       currentSeasonWeek: 1,
       baseWeek: 1,
       apiMeta: {},
@@ -577,6 +577,7 @@
         imsa: 'open',
         regional: 'eu',
       },
+      seasonPicks: {}, // { [week]: optionKey }
     };
 
     function detectCurrentSeasonWeek() {
@@ -683,10 +684,6 @@
 
     function loadSavedState() {
       try {
-        const savedView = localStorage.getItem(STORAGE_KEYS.VIEW_MODE);
-        if (savedView === 'week' || savedView === 'season') {
-          state.viewMode = savedView;
-        }
         const savedModes = localStorage.getItem(STORAGE_KEYS.SWITCH_MODES);
         if (savedModes) {
           const parsedModes = JSON.parse(savedModes);
@@ -700,6 +697,13 @@
             if (parsedModes.regional === 'eu' || parsedModes.regional === 'us' || parsedModes.regional === 'ap') {
               state.switchModes.regional = parsedModes.regional;
             }
+          }
+        }
+        const savedPicks = localStorage.getItem(STORAGE_KEYS.SEASON_PICKS);
+        if (savedPicks) {
+          const parsedPicks = JSON.parse(savedPicks);
+          if (parsedPicks && typeof parsedPicks === 'object') {
+            state.seasonPicks = parsedPicks;
           }
         }
         const cachedApi = localStorage.getItem(STORAGE_KEYS.API_META_CACHE);
@@ -723,6 +727,22 @@
       try {
         localStorage.setItem(STORAGE_KEYS.SWITCH_MODES, JSON.stringify(state.switchModes));
       } catch (err) {}
+    }
+
+    function saveSeasonPicks() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SEASON_PICKS, JSON.stringify(state.seasonPicks));
+      } catch (err) {}
+    }
+
+    function selectWeekOption(week, optionKey, event) {
+      if (event) {
+        event.stopPropagation();
+        event.preventDefault();
+      }
+      state.seasonPicks[week] = optionKey;
+      saveSeasonPicks();
+      renderSeasonTimeline();
     }
 
     function syncViewModeUI() {
@@ -760,9 +780,6 @@
 
     function toggleViewMode() {
       state.viewMode = state.viewMode === 'week' ? 'season' : 'week';
-      try {
-        localStorage.setItem(STORAGE_KEYS.VIEW_MODE, state.viewMode);
-      } catch (e) {}
       syncViewModeUI();
       setTimeout(() => {
         renderMain();
@@ -1130,11 +1147,7 @@
         .join('');
     }
 
-    function buildSeasonTiles() {
-      const startWeek = state.currentSeasonWeek;
-      const tiles = [];
-
-      // Представители регулярных серий (без дублирования Open/Fixed и без endura)
+    function getWeekTrackOptions(week) {
       const candidates = [
         SERIES_DATA.find((s) => s.id === 'gt3-sprint'),
         SERIES_DATA.find((s) => s.id === 'imsa-open'),
@@ -1143,100 +1156,182 @@
         SERIES_DATA.find((s) => s.id === 'gt3-ap'),
       ].filter(Boolean);
 
-      for (let w = startWeek; w <= 12; w++) {
-        candidates.forEach((series) => {
-          const info = getTrackForSeasonWeek(series, w);
-          if (!info || info.isOffWeek) return;
-          const profile = TRACK_PROFILES[info.track];
-          if (!profile || !profile.img) return;
+      const groupedByTrack = new Map();
 
-          const isImsa = series.category === 'endurance-imsa';
-          const hasEndo = isImsa && hasImsaEnduranceOnWeek(w, info.track);
-          const seriesLabel = series.regionTag
-            ? 'GT3 · ' + series.regionTag
-            : series.groupTitle || series.shortName;
+      candidates.forEach((series) => {
+        const info = getTrackForSeasonWeek(series, week);
+        if (!info || info.isOffWeek) return;
+        const profile = TRACK_PROFILES[info.track];
+        if (!profile || !profile.img) return;
 
-          tiles.push({
-            week: w,
-            isCurrent: w === startWeek,
-            series,
-            seriesLabel,
+        const tag = series.regionTag
+          ? 'GT3 · ' + series.regionTag
+          : series.groupTitle || series.shortName;
+
+        const isImsa = series.category === 'endurance-imsa';
+        const hasEndo = isImsa && hasImsaEnduranceOnWeek(week, info.track);
+
+        if (!groupedByTrack.has(info.track)) {
+          groupedByTrack.set(info.track, {
+            key: info.track,
             trackName: info.track,
             trackMeta: profile,
+            seriesList: [series],
+            tags: [tag],
             hasEndo,
           });
-        });
-      }
+        } else {
+          const existing = groupedByTrack.get(info.track);
+          if (!existing.tags.includes(tag)) existing.tags.push(tag);
+          existing.seriesList.push(series);
+          if (hasEndo) existing.hasEndo = true;
+        }
+      });
 
-      return tiles;
+      return Array.from(groupedByTrack.values());
     }
 
-    function renderSeasonGrid() {
+    function renderSeasonTimeline() {
       const feedEl = document.getElementById('seriesFeed');
-      feedEl.className = 'grid grid-cols-2 gap-2.5 px-3.5 pt-3';
+      feedEl.className = 'flex flex-col gap-2.5 px-3.5 pt-3';
 
-      const tiles = buildSeasonTiles();
+      const startWeek = state.currentSeasonWeek;
+      const blocks = [];
 
-      if (tiles.length === 0) {
-        feedEl.className = 'flex flex-col gap-2.5 px-3.5 pt-3';
+      for (let w = startWeek; w <= 12; w++) {
+        const isCurrent = w === startWeek;
+        const options = getWeekTrackOptions(w);
+
+        const weekHeaderHtml =
+          '<div class="flex items-center justify-between gap-2">' +
+            '<div class="flex items-center gap-2">' +
+              '<span class="text-xs font-extrabold text-blue-400">W' + w + '</span>' +
+              '<span class="text-xs font-medium text-slate-400">' + formatWeekDate(w) + '</span>' +
+              (isCurrent
+                ? '<span class="rounded bg-blue-500 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-white">Сейчас</span>'
+                : '') +
+            '</div>' +
+            (options.length > 1
+              ? '<span class="text-[11px] font-medium text-slate-400">Выбери трассу</span>'
+              : '') +
+          '</div>';
+
+        if (options.length === 0) {
+          blocks.push(
+            '<section class="rounded-2xl border border-slate-800/70 bg-surface-900/50 px-3.5 py-2.5">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<div class="flex items-center gap-2">' +
+                  '<span class="text-xs font-bold text-slate-500">W' + w + '</span>' +
+                  '<span class="text-xs text-slate-500">' + formatWeekDate(w) + '</span>' +
+                '</div>' +
+                '<span class="text-xs italic text-slate-500">Без трасс</span>' +
+              '</div>' +
+            '</section>'
+          );
+          continue;
+        }
+
+        const hasMultiple = options.length > 1;
+        const savedPickKey = state.seasonPicks[w];
+        const activeKey =
+          hasMultiple && savedPickKey && options.some((o) => o.key === savedPickKey)
+            ? savedPickKey
+            : !hasMultiple
+              ? options[0].key
+              : null;
+
+        const gridClass = hasMultiple ? 'mt-2.5 grid grid-cols-2 gap-2' : 'mt-2.5';
+
+        const cardsHtml = options
+          .map((opt) => {
+            const isSelected = activeKey === opt.key;
+            const primarySeries = opt.seriesList[0];
+
+            const selectedStyle = hasMultiple
+              ? isSelected
+                ? 'border-blue-500/80 bg-blue-500/10 ring-1 ring-blue-500/40'
+                : 'border-slate-800/90 bg-surface-950/60 opacity-80 hover:opacity-100 hover:border-slate-700'
+              : 'border-white/10 bg-surface-950/75';
+
+            const clickHandler = hasMultiple
+              ? 'onclick="selectWeekOption(' + w + ', \'' + escapeHtml(opt.key).replace(/'/g, '&#39;') + '\', event)"'
+              : 'onclick="openSeasonScheduleModal(\'' + primarySeries.id + '\')"';
+
+            const endoBadge = opt.hasEndo
+              ? '<span class="shrink-0 rounded-md border border-purple-400/40 bg-purple-500/20 px-1.5 py-0.5 text-[10px] font-bold text-purple-200">+ Endo</span>'
+              : '';
+
+            const checkBadge = hasMultiple && isSelected
+              ? '<span class="rounded-md bg-blue-500/25 px-1.5 py-0.5 text-[10px] font-bold text-blue-300">Еду</span>'
+              : '';
+
+            const seriesLine =
+              '<div class="mt-2 flex flex-wrap items-center justify-between gap-1 border-t border-white/10 pt-1.5">' +
+                '<span class="truncate text-[11px] font-bold text-slate-200">' + escapeHtml(opt.tags.join(' · ')) + '</span>' +
+                '<div class="flex items-center gap-1">' + checkBadge + endoBadge + '</div>' +
+              '</div>';
+
+            if (!hasMultiple) {
+              return (
+                '<div ' + clickHandler + ' role="button" tabindex="0" ' +
+                  'class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-3 py-2.5 transition active:scale-[0.99] ' + selectedStyle + '">' +
+                  '<div class="min-w-0 flex-1">' +
+                    '<div class="flex items-center gap-1.5">' +
+                      '<span class="text-base leading-none">' + opt.trackMeta.country + '</span>' +
+                      '<p class="truncate text-sm font-extrabold text-white">' + escapeHtml(opt.trackMeta.short) + '</p>' +
+                    '</div>' +
+                    '<p class="mt-0.5 truncate text-[11px] text-slate-400">' + escapeHtml(opt.trackName) + '</p>' +
+                    seriesLine +
+                  '</div>' +
+                  renderTrackImage(opt.trackName, 'h-14 w-22') +
+                '</div>'
+              );
+            }
+
+            return (
+              '<div ' + clickHandler + ' role="button" tabindex="0" ' +
+                'class="flex cursor-pointer flex-col justify-between rounded-xl border p-2.5 transition active:scale-[0.98] ' + selectedStyle + '">' +
+                '<div>' +
+                  '<div class="flex h-16 w-full items-center justify-center rounded-lg border border-white/10 bg-[#0b101b] p-1">' +
+                    '<img src="' + escapeHtml(opt.trackMeta.img) + '" alt="" loading="lazy" ' +
+                      'class="max-h-full max-w-full object-contain" ' +
+                      'onerror="this.style.display=\'none\'" />' +
+                  '</div>' +
+                  '<div class="mt-1.5 flex items-center gap-1.5">' +
+                    '<span class="text-sm leading-none">' + opt.trackMeta.country + '</span>' +
+                    '<p class="truncate text-xs font-extrabold text-white">' + escapeHtml(opt.trackMeta.short) + '</p>' +
+                  '</div>' +
+                '</div>' +
+                seriesLine +
+              '</div>'
+            );
+          })
+          .join('');
+
+        blocks.push(
+          '<section class="overflow-hidden rounded-2xl border ' +
+            (isCurrent ? 'border-blue-500/50 bg-surface-900' : 'border-slate-800 bg-surface-900') +
+            ' p-3 shadow-sm">' +
+            weekHeaderHtml +
+            '<div class="' + gridClass + '">' + cardsHtml + '</div>' +
+          '</section>'
+        );
+      }
+
+      if (blocks.length === 0) {
         feedEl.innerHTML =
           '<div class="rounded-2xl border border-dashed border-slate-800 bg-surface-900/60 p-6 text-center">' +
-            '<p class="text-sm font-semibold text-slate-200">Нет предстоящих трасс с превью</p>' +
+            '<p class="text-sm font-semibold text-slate-200">Сезон завершён</p>' +
           '</div>';
         return;
       }
 
-      feedEl.innerHTML = tiles
-        .map(({ week, isCurrent, series, seriesLabel, trackName, trackMeta, hasEndo }) => {
-          const cardBorder = isCurrent
-            ? 'border-blue-500/60 shadow-[0_0_0_1px_rgba(59,130,246,0.25)]'
-            : 'border-slate-800 hover:border-slate-700';
-
-          const nowPill = isCurrent
-            ? '<span class="rounded bg-blue-500 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-white">Сейчас</span>'
-            : '';
-
-          const endoPill = hasEndo
-            ? '<span class="shrink-0 rounded-md border border-purple-400/40 bg-purple-500/20 px-1.5 py-0.5 text-[10px] font-bold text-purple-200">+ Endo</span>'
-            : '';
-
-          return (
-            '<article onclick="openSeasonScheduleModal(\'' + series.id + '\')" role="button" tabindex="0" ' +
-              'class="flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border bg-surface-900 transition active:scale-[0.98] ' + cardBorder + '">' +
-              '<div class="bg-gradient-to-br ' + series.accent + ' flex h-full flex-col justify-between p-2.5">' +
-                '<div>' +
-                  '<div class="flex items-center justify-between gap-1">' +
-                    '<div class="flex items-center gap-1 text-[11px] font-bold text-blue-400">' +
-                      '<span>W' + week + '</span>' +
-                      '<span class="text-slate-500">·</span>' +
-                      '<span class="text-slate-300 font-medium">' + formatWeekDate(week) + '</span>' +
-                    '</div>' +
-                    nowPill +
-                  '</div>' +
-                  '<div class="mt-2 flex h-20 w-full items-center justify-center rounded-xl border border-white/10 bg-[#0b101b] p-1.5">' +
-                    '<img src="' + escapeHtml(trackMeta.img) + '" alt="" loading="lazy" ' +
-                      'class="max-h-full max-w-full object-contain" ' +
-                      'onerror="this.style.display=\'none\'" />' +
-                  '</div>' +
-                  '<div class="mt-2 flex items-center gap-1.5">' +
-                    '<span class="text-sm leading-none">' + trackMeta.country + '</span>' +
-                    '<p class="truncate text-xs font-extrabold text-white">' + escapeHtml(trackMeta.short) + '</p>' +
-                  '</div>' +
-                '</div>' +
-                '<div class="mt-2 flex items-center justify-between gap-1 border-t border-white/10 pt-1.5">' +
-                  '<span class="truncate text-[11px] font-bold text-slate-200">' + escapeHtml(seriesLabel) + '</span>' +
-                  endoPill +
-                '</div>' +
-              '</div>' +
-            '</article>'
-          );
-        })
-        .join('');
+      feedEl.innerHTML = blocks.join('');
     }
 
     function renderMain() {
       if (state.viewMode === 'season') {
-        renderSeasonGrid();
+        renderSeasonTimeline();
       } else {
         renderWeekFeed();
       }
