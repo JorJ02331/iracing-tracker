@@ -44,11 +44,6 @@
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
     }
-    .track-sprite {
-      background-image: url('./tracks.jpeg');
-      background-repeat: no-repeat;
-      background-size: 580% 540%;
-    }
   </style>
   <link rel="manifest" href="./manifest.json" />
   <script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }</script>
@@ -159,49 +154,45 @@
       { week: 12, startDate: '2027-03-02' },
     ];
 
-    // Центровка по контуру трассы в сетке 4x3 (tracks.jpeg) без подписей и рамок
-    const SPRITE_COLS = ['8.5%', '36.2%', '63.8%', '91.5%'];
-    const SPRITE_ROWS = ['25.5%', '58.5%', '91.5%'];
-
     const TRACK_PROFILES = {
       'Autodromo Nazionale Monza - Grand Prix': {
-        country: '🇮🇹', short: 'Monza', sprite: { col: 0, row: 0 }
+        country: '🇮🇹', short: 'Monza', img: './tracks/monza.jpeg'
       },
       'Circuit de Spa-Francorchamps - Grand Prix Pits': {
-        country: '🇧🇪', short: 'Spa-Francorchamps', sprite: { col: 1, row: 0 }
+        country: '🇧🇪', short: 'Spa-Francorchamps', img: './tracks/spa.jpeg'
       },
       'Red Bull Ring - Grand Prix': {
-        country: '🇦🇹', short: 'Red Bull Ring', sprite: { col: 2, row: 0 }
+        country: '🇦🇹', short: 'Red Bull Ring', img: './tracks/red-bull-ring.jpeg'
       },
       'Circuit des 24 Heures du Mans - 24 Heures du Mans': {
-        country: '🇫🇷', short: 'Le Mans 24h', sprite: { col: 3, row: 0 }
+        country: '🇫🇷', short: 'Le Mans 24h', img: './tracks/le-mans.jpeg'
       },
       'Watkins Glen International - Boot': {
-        country: '🇺🇸', short: 'Watkins Glen Boot', sprite: { col: 0, row: 1 }
+        country: '🇺🇸', short: 'Watkins Glen Boot', img: './tracks/watkins-glen.jpeg'
       },
       'Watkins Glen International - Classic Boot': {
-        country: '🇺🇸', short: 'Watkins Glen Boot', sprite: { col: 0, row: 1 }
+        country: '🇺🇸', short: 'Watkins Glen Boot', img: './tracks/watkins-glen.jpeg'
       },
       'Road America - Full Course': {
-        country: '🇺🇸', short: 'Road America', sprite: { col: 1, row: 1 }
+        country: '🇺🇸', short: 'Road America', img: './tracks/road-america.jpeg'
       },
       'Daytona International Speedway - Road Course': {
-        country: '🇺🇸', short: 'Daytona Road', sprite: { col: 2, row: 1 }
+        country: '🇺🇸', short: 'Daytona Road', img: './tracks/daytona.jpeg'
       },
       'WeatherTech Raceway at Laguna Seca - 2026': {
-        country: '🇺🇸', short: 'Laguna Seca', sprite: { col: 3, row: 1 }
+        country: '🇺🇸', short: 'Laguna Seca', img: './tracks/laguna-seca.jpeg'
       },
       'Autódromo José Carlos Pace - Grand Prix': {
-        country: '🇧🇷', short: 'Interlagos', sprite: { col: 0, row: 2 }
+        country: '🇧🇷', short: 'Interlagos', img: './tracks/interlagos.jpeg'
       },
       'Mount Panorama Circuit': {
-        country: '🇦🇺', short: 'Bathurst', sprite: { col: 1, row: 2 }
+        country: '🇦🇺', short: 'Bathurst', img: './tracks/bathurst.jpeg'
       },
       'Suzuka International Racing Course - Grand Prix': {
-        country: '🇯🇵', short: 'Suzuka', sprite: { col: 2, row: 2 }
+        country: '🇯🇵', short: 'Suzuka', img: './tracks/suzuka.jpeg'
       },
       'Autodromo Internazionale Enzo e Dino Ferrari - Grand Prix': {
-        country: '🇮🇹', short: 'Imola', sprite: { col: 3, row: 2 }
+        country: '🇮🇹', short: 'Imola', img: './tracks/imola.jpeg'
       },
       'Circuit Paul Ricard - Grand Prix': {
         country: '🇫🇷', short: 'Paul Ricard'
@@ -735,15 +726,12 @@
 
     function renderTrackImage(trackName, sizeClass) {
       const profile = getTrackMeta(trackName);
-      if (!profile.sprite) return '';
+      if (!profile.img) return '';
       const boxSize = sizeClass || 'h-16 w-24';
-      const posX = SPRITE_COLS[profile.sprite.col];
-      const posY = SPRITE_ROWS[profile.sprite.row];
       return (
-        '<div class="' + boxSize + ' track-sprite shrink-0 rounded-xl border border-blue-400/15 bg-[#0b101b]" ' +
-          'style="background-position: ' + posX + ' ' + posY + ';" ' +
-          'aria-hidden="true">' +
-        '</div>'
+        '<img src="' + escapeHtml(profile.img) + '" alt="" loading="lazy" ' +
+          'class="' + boxSize + ' shrink-0 rounded-xl border border-blue-400/15 bg-[#0b101b] object-contain" ' +
+          'onerror="this.style.display=\'none\'" />'
       );
     }
 
