@@ -19,6 +19,13 @@ SERIES_MAP = {
     "global-endurance": ["global endurance tour", "global endurance"],
 }
 
+MULTICLASS_SERIES_IDS = {
+    "imsa-open",
+    "imsa-fixed",
+    "imsa-endurance",
+    "global-endurance",
+}
+
 CAR_NAMES = {
     132: "BMW M4 GT3 EVO",
     220: "Lamborghini",
@@ -31,6 +38,8 @@ CAR_NAMES = {
     173: "Ferrari",
     206: "Aston",
 }
+
+GT3_CAR_IDS = set(CAR_NAMES.keys())
 
 HEADERS = {
     "Accept": "application/json, text/plain, */*",
@@ -120,7 +129,7 @@ def extract_entries(result_data) -> list[dict]:
     return []
 
 
-def parse_entry(entry: dict) -> tuple[str, int | None] | None:
+def parse_entry(entry: dict, only_gt3: bool = False) -> tuple[str, int | None] | None:
     livery = entry.get("livery") if isinstance(entry.get("livery"), dict) else {}
     car_id = entry.get("car_id")
     if car_id is None:
@@ -129,11 +138,14 @@ def parse_entry(entry: dict) -> tuple[str, int | None] | None:
         return None
 
     car_num = int(car_id) if str(car_id).isdigit() else car_id
+    if only_gt3 and car_num not in GT3_CAR_IDS:
+        return None
+
     car_label = CAR_NAMES.get(car_num, f"Car ID {car_id}")
 
-    pos = entry.get("finish_position")
+    pos = entry.get("finish_position_in_class") if only_gt3 else entry.get("finish_position")
     if pos is None:
-        pos = entry.get("finish_position_in_class")
+        pos = entry.get("finish_position") if only_gt3 else entry.get("finish_position_in_class")
     try:
         pos_int = int(pos) if pos is not None else None
     except (ValueError, TypeError):
@@ -142,10 +154,10 @@ def parse_entry(entry: dict) -> tuple[str, int | None] | None:
     return car_label, pos_int
 
 
-def score_split_entries(entries: list[dict]) -> Counter:
+def score_split_entries(entries: list[dict], only_gt3: bool = False) -> Counter:
     scores = Counter()
     for entry in entries:
-        parsed = parse_entry(entry)
+        parsed = parse_entry(entry, only_gt3=only_gt3)
         if not parsed:
             continue
         car_name, pos = parsed
@@ -183,20 +195,21 @@ def main() -> None:
 
     by_series_id = {}
     for sid, splits in grouped_splits.items():
+        only_gt3 = sid in MULTICLASS_SERIES_IDS
         best_split = max(splits, key=extract_sof)
         sub_id = extract_subsession_id(best_split)
         sof = extract_sof(best_split)
         season_name = str(best_split.get("season_name") or best_split.get("series_name") or sid)
 
-        print(f"\n[{sid}] {season_name} -> subsession_id={sub_id}, SoF={sof}")
+        print(f"\n[{sid}] {season_name} -> subsession_id={sub_id}, SoF={sof}, splits_found={len(splits)}, gt3_only={only_gt3}")
         if not sub_id:
             continue
 
         result_data = fetch_json(RESULT_URL_TEMPLATE.format(subsession_id=sub_id))
         entries = extract_entries(result_data)
-        scores = score_split_entries(entries)
+        scores = score_split_entries(entries, only_gt3=only_gt3)
         if not scores:
-            print("  Не удалось прочитать машины из сессии.")
+            print("  Не удалось прочитать подходящие машины из сессии.")
             continue
 
         top_three = [car for car, _ in scores.most_common(3)]
