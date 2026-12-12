@@ -44,12 +44,14 @@
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
     }
-    .track-svg-glow {
-      filter: drop-shadow(0 0 6px rgba(147, 197, 253, 0.35));
+    .track-sprite {
+      background-image: url('./tracks.jpg');
+      background-repeat: no-repeat;
+      background-size: 460% 420%;
     }
   </style>
-<link rel="manifest" href="./manifest.json" />
-  <script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }</script>  
+  <link rel="manifest" href="./manifest.json" />
+  <script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }</script>
 </head>
 <body class="min-h-screen bg-surface-950 text-slate-100 antialiased selection:bg-blue-500/30 selection:text-blue-200">
   <div id="app" class="mx-auto flex min-h-screen w-full max-w-xl flex-col pb-10">
@@ -58,7 +60,7 @@
         <select
           id="customWeekSelect"
           aria-label="Выбор недели сезона"
-          class="min-w-0 shrink-0 rounded-xl border border-slate-700/80 bg-surface-850 px-2.5 py-2 text-xs font-semibold text-white focus:border-blue-500 focus:outline-none"
+          class="min-w-0 shrink rounded-xl border border-slate-700/80 bg-surface-850 px-2.5 py-2 text-xs font-semibold text-white focus:border-blue-500 focus:outline-none"
         ></select>
 
         <!-- Скрытый input для ручной загрузки meta.json при открытии через file:// -->
@@ -66,11 +68,11 @@
         <button
           id="loadMetaFileBtn"
           type="button"
-          title="Подгрузить meta.json из папки скрипта"
-          class="inline-flex shrink-0 items-center gap-1 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20 active:scale-95"
+          title="Подгрузить meta.json"
+          aria-label="Подгрузить meta.json"
+          class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-700/80 bg-surface-850 transition hover:bg-surface-800 active:scale-95"
         >
-          <span>meta.json</span>
-          <span id="metaSyncDot" class="h-1.5 w-1.5 rounded-full bg-slate-500"></span>
+          <span id="metaSyncDot" class="h-2 w-2 rounded-full bg-slate-500"></span>
         </button>
 
         <button
@@ -194,211 +196,133 @@
       { week: 12, startDate: '2027-03-02' },
     ];
 
+    // Координаты на сетке 4x3 в tracks.jpg (смещены на центр самой схемы внутри каждой ячейки)
+    const SPRITE_COLS = ['7.5%', '35.8%', '64.2%', '92.5%'];
+    const SPRITE_ROWS = ['19.5%', '54.5%', '89.5%'];
+
     const TRACK_PROFILES = {
       'Autodromo Nazionale Monza - Grand Prix': {
-        country: '🇮🇹', short: 'Monza',
-        path: 'M 24 65 L 88 65 L 91 62 L 94 65 L 103 64 C 107 58, 102 46, 93 38 L 85 34 L 82 36 L 79 33 L 73 23 C 70 18, 62 18, 56 20 L 45 21 C 41 21, 39 25, 40 30 L 42 42 L 31 46 L 28 44 L 24 48 L 18 52 C 13 56, 15 65, 24 65 Z',
-        sf: { x1: 58, y1: 61, x2: 58, y2: 69 }
+        country: '🇮🇹', short: 'Monza', sprite: { col: 0, row: 0 }
       },
       'Circuit de Spa-Francorchamps - Grand Prix Pits': {
-        country: '🇧🇪', short: 'Spa-Francorchamps',
-        path: 'M 22 21 L 17 26 L 26 36 L 31 35 L 62 19 L 66 22 L 71 20 L 78 26 L 66 34 L 74 42 C 79 46, 86 43, 84 37 L 95 43 L 92 50 L 104 56 C 108 59, 106 65, 98 64 L 68 56 L 44 46 L 34 38 L 31 41 L 28 38 L 22 21 Z',
-        sf: { x1: 23, y1: 31, x2: 28, y2: 27 }
-      },
-      'Watkins Glen International - Boot': {
-        country: '🇺🇸', short: 'Watkins Glen Boot',
-        path: 'M 24 27 L 62 23 L 68 29 L 65 35 L 54 39 L 22 43 L 20 41 L 17 44 L 14 52 C 14 58, 22 60, 29 56 L 44 50 L 48 64 L 64 66 L 62 56 L 74 52 L 82 58 L 96 54 C 102 51, 100 42, 92 40 L 82 36 L 86 28 C 87 22, 78 19, 70 21 L 24 27 Z',
-        sf: { x1: 42, y1: 21, x2: 43, y2: 29 }
-      },
-      'Watkins Glen International - Classic Boot': {
-        country: '🇺🇸', short: 'Watkins Glen Boot',
-        path: 'M 24 27 L 62 23 L 68 29 L 65 35 L 54 39 L 22 43 L 20 41 L 17 44 L 14 52 C 14 58, 22 60, 29 56 L 44 50 L 48 64 L 64 66 L 62 56 L 74 52 L 82 58 L 96 54 C 102 51, 100 42, 92 40 L 82 36 L 86 28 C 87 22, 78 19, 70 21 L 24 27 Z',
-        sf: { x1: 42, y1: 21, x2: 43, y2: 29 }
-      },
-      'Road America - Full Course': {
-        country: '🇺🇸', short: 'Road America',
-        path: 'M 32 62 L 32 18 L 48 18 L 48 30 L 64 30 L 64 46 L 56 46 L 56 38 L 46 38 L 46 52 L 66 52 C 88 52, 94 34, 80 28 C 72 25, 70 34, 78 40 L 96 48 L 102 56 L 94 66 L 84 60 L 42 66 L 32 62 Z',
-        sf: { x1: 28, y1: 40, x2: 36, y2: 40 }
-      },
-      'Circuit Paul Ricard - Grand Prix': {
-        country: '🇫🇷', short: 'Paul Ricard',
-        path: 'M 18 52 L 54 52 L 57 49 L 60 52 L 96 52 C 104 52, 106 42, 98 38 L 84 36 C 78 36, 78 43, 85 44 L 88 46 L 64 46 L 58 34 L 46 34 L 42 42 L 30 38 L 24 28 L 16 32 L 22 44 L 14 48 L 18 52 Z',
-        sf: { x1: 36, y1: 48, x2: 36, y2: 56 }
-      },
-      'Nürburgring Grand-Prix-Strecke - Grand Prix': {
-        country: '🇩🇪', short: 'Nürburgring GP',
-        path: 'M 30 22 L 74 22 L 78 26 L 64 32 L 72 38 L 84 32 L 94 40 L 84 52 L 64 64 C 58 67, 52 62, 56 56 L 64 46 L 48 42 L 36 48 L 28 44 L 24 47 L 20 42 L 26 30 L 30 22 Z',
-        sf: { x1: 52, y1: 18, x2: 52, y2: 26 }
-      },
-      'Daytona International Speedway - Road Course': {
-        country: '🇺🇸', short: 'Daytona Road',
-        path: 'M 24 62 L 60 66 L 96 62 C 106 58, 106 24, 94 20 L 66 20 L 63 23 L 60 20 L 28 20 C 16 24, 16 56, 26 60 L 38 48 L 32 38 L 44 34 L 52 46 L 64 36 L 76 42 L 72 52 L 88 52',
-        sf: { x1: 60, y1: 62, x2: 60, y2: 70 }
-      },
-      'Silverstone Circuit - Grand Prix': {
-        country: '🇬🇧', short: 'Silverstone GP',
-        path: 'M 34 62 L 64 62 L 72 54 L 62 46 L 68 42 L 42 36 L 34 26 L 44 18 L 62 22 L 72 18 L 82 26 L 88 22 L 96 32 L 90 56 L 78 66 L 66 60 L 34 62 Z',
-        sf: { x1: 48, y1: 58, x2: 48, y2: 66 }
-      },
-      'St. Petersburg Grand Prix - Grand Prix': {
-        country: '🇺🇸', short: 'St. Petersburg',
-        path: 'M 20 58 L 84 58 L 88 46 L 98 46 L 98 28 L 76 28 L 76 38 L 54 38 L 54 24 L 34 24 L 34 42 L 20 42 L 20 58 Z',
-        sf: { x1: 52, y1: 54, x2: 52, y2: 62 }
+        country: '🇧🇪', short: 'Spa-Francorchamps', sprite: { col: 1, row: 0 }
       },
       'Red Bull Ring - Grand Prix': {
-        country: '🇦🇹', short: 'Red Bull Ring',
-        path: 'M 24 58 L 68 54 L 54 22 L 84 36 L 72 44 L 94 46 L 98 56 L 86 64 L 24 58 Z',
-        sf: { x1: 46, y1: 52, x2: 46, y2: 60 }
-      },
-      'Mount Panorama Circuit': {
-        country: '🇦🇺', short: 'Bathurst',
-        path: 'M 20 56 L 74 62 L 82 54 L 74 44 L 88 38 L 96 28 L 86 20 L 72 24 L 62 18 L 48 22 L 36 28 L 22 36 L 26 42 L 20 46 L 16 52 L 20 56 Z',
-        sf: { x1: 44, y1: 55, x2: 43, y2: 63 }
+        country: '🇦🇹', short: 'Red Bull Ring', sprite: { col: 2, row: 0 }
       },
       'Circuit des 24 Heures du Mans - 24 Heures du Mans': {
-        country: '🇫🇷', short: 'Le Mans 24h',
-        path: 'M 22 44 L 32 32 L 42 36 L 48 26 L 72 24 L 75 21 L 78 24 L 94 24 L 97 21 L 100 24 L 106 24 L 92 54 L 78 52 L 76 62 L 60 58 L 48 52 L 36 54 L 33 57 L 30 53 L 24 54 L 22 44 Z',
-        sf: { x1: 25, y1: 37, x2: 31, y2: 42 }
+        country: '🇫🇷', short: 'Le Mans 24h', sprite: { col: 3, row: 0 }
       },
-      'Lime Rock Park - Grand Prix': {
-        country: '🇺🇸', short: 'Lime Rock',
-        path: 'M 22 56 L 86 56 C 98 56, 98 40, 86 40 L 66 40 L 60 28 L 44 26 L 38 36 L 22 36 C 14 36, 14 56, 22 56 Z',
-        sf: { x1: 54, y1: 52, x2: 54, y2: 60 }
+      'Watkins Glen International - Boot': {
+        country: '🇺🇸', short: 'Watkins Glen Boot', sprite: { col: 0, row: 1 }
       },
-      'Virginia International Raceway - Full Course': {
-        country: '🇺🇸', short: 'VIR Full',
-        path: 'M 24 62 L 68 62 L 72 52 L 56 46 L 66 36 L 82 38 L 94 26 L 86 18 L 72 22 L 58 18 L 44 28 L 32 38 L 20 48 L 28 54 L 24 62 Z',
-        sf: { x1: 46, y1: 58, x2: 46, y2: 66 }
+      'Watkins Glen International - Classic Boot': {
+        country: '🇺🇸', short: 'Watkins Glen Boot', sprite: { col: 0, row: 1 }
       },
-      'Long Beach Street Circuit': {
-        country: '🇺🇸', short: 'Long Beach',
-        path: 'M 26 56 C 48 52, 72 54, 94 60 L 98 54 L 84 48 L 84 30 L 64 30 L 64 40 L 42 40 L 42 26 L 24 26 L 22 44 C 16 46, 16 54, 24 54 L 26 56 Z',
-        sf: { x1: 58, y1: 50, x2: 57, y2: 58 }
+      'Road America - Full Course': {
+        country: '🇺🇸', short: 'Road America', sprite: { col: 1, row: 1 }
       },
-      'Mid-Ohio Sports Car Course - Full Course': {
-        country: '🇺🇸', short: 'Mid-Ohio',
-        path: 'M 32 58 L 76 58 L 86 48 L 96 52 L 100 38 L 84 32 L 74 40 L 58 24 L 34 24 L 24 34 C 18 40, 24 48, 34 44 L 32 58 Z',
-        sf: { x1: 54, y1: 54, x2: 54, y2: 62 }
-      },
-      'Sonoma Raceway - Cup Long': {
-        country: '🇺🇸', short: 'Sonoma',
-        path: 'M 34 62 L 74 58 L 88 46 L 94 32 L 82 22 L 66 28 L 54 22 L 42 32 L 28 30 C 18 32, 18 46, 30 48 L 38 54 L 34 62 Z',
-        sf: { x1: 54, y1: 56, x2: 55, y2: 64 }
+      'Daytona International Speedway - Road Course': {
+        country: '🇺🇸', short: 'Daytona Road', sprite: { col: 2, row: 1 }
       },
       'WeatherTech Raceway at Laguna Seca - 2026': {
-        country: '🇺🇸', short: 'Laguna Seca',
-        path: 'M 28 58 L 68 58 L 72 52 L 54 44 L 62 34 L 78 34 L 92 22 L 86 16 L 76 22 L 52 22 L 36 28 L 22 36 C 16 42, 22 50, 32 48 L 28 58 Z',
-        sf: { x1: 48, y1: 54, x2: 48, y2: 62 }
-      },
-      'Circuit of the Americas - Grand Prix': {
-        country: '🇺🇸', short: 'COTA',
-        path: 'M 22 56 L 56 62 L 62 52 L 72 56 L 82 48 L 96 54 L 102 44 L 64 20 L 56 26 L 52 34 L 44 36 L 40 44 L 32 46 L 20 48 L 22 56 Z',
-        sf: { x1: 38, y1: 55, x2: 37, y2: 63 }
-      },
-      'Canadian Tire Motorsports Park': {
-        country: '🇨🇦', short: 'Mosport',
-        path: 'M 24 52 L 76 58 L 94 48 L 98 34 L 84 26 L 72 34 L 58 22 L 42 22 L 32 32 L 20 34 C 14 38, 16 48, 24 52 Z',
-        sf: { x1: 50, y1: 51, x2: 49, y2: 59 }
-      },
-      'Brands Hatch Circuit - Grand Prix': {
-        country: '🇬🇧', short: 'Brands Hatch GP',
-        path: 'M 22 54 L 52 58 L 58 48 L 88 52 L 98 40 L 90 24 L 70 22 L 60 32 L 46 26 L 38 18 L 28 22 L 34 34 L 20 40 L 22 54 Z',
-        sf: { x1: 36, y1: 52, x2: 35, y2: 60 }
-      },
-      'Hockenheimring Baden-Württemberg - Grand Prix': {
-        country: '🇩🇪', short: 'Hockenheimring',
-        path: 'M 24 56 L 52 60 L 66 54 L 62 44 L 76 42 L 98 32 C 102 28, 98 22, 90 24 L 46 28 L 28 32 L 20 42 L 28 48 L 24 56 Z',
-        sf: { x1: 38, y1: 54, x2: 37, y2: 62 }
-      },
-      'Autodromo Internazionale Enzo e Dino Ferrari - Grand Prix': {
-        country: '🇮🇹', short: 'Imola',
-        path: 'M 18 46 L 44 42 L 47 39 L 50 42 L 64 38 L 67 35 L 70 38 L 86 30 C 92 27, 96 34, 90 38 L 82 44 L 94 50 L 86 58 L 72 52 L 68 55 L 64 52 L 32 58 L 18 54 L 18 46 Z',
-        sf: { x1: 30, y1: 40, x2: 31, y2: 48 }
-      },
-      'Circuit Zolder - Grand Prix': {
-        country: '🇧🇪', short: 'Zolder',
-        path: 'M 20 52 L 54 52 L 57 49 L 60 52 L 88 52 L 96 42 L 86 32 L 72 36 L 68 26 L 52 26 L 48 36 L 34 32 L 28 35 L 25 32 L 18 42 L 20 52 Z',
-        sf: { x1: 38, y1: 48, x2: 38, y2: 56 }
-      },
-      'Oulton Park Circuit - International': {
-        country: '🇬🇧', short: 'Oulton Park',
-        path: 'M 26 56 L 56 58 L 68 48 L 88 52 L 96 42 L 84 34 L 74 38 L 66 24 L 48 22 L 42 32 L 24 28 C 16 30, 16 42, 26 44 L 26 56 Z',
-        sf: { x1: 40, y1: 53, x2: 40, y2: 61 }
-      },
-      'Misano World Circuit Marco Simoncelli - Grand Prix': {
-        country: '🇮🇹', short: 'Misano',
-        path: 'M 24 54 L 66 56 L 72 48 L 88 52 L 96 40 L 84 26 L 62 24 L 54 34 L 42 26 L 26 30 L 32 42 L 20 46 L 24 54 Z',
-        sf: { x1: 44, y1: 51, x2: 44, y2: 59 }
-      },
-      'Okayama International Circuit - Full Course': {
-        country: '🇯🇵', short: 'Okayama',
-        path: 'M 22 52 L 66 54 L 74 44 L 94 46 L 98 34 L 84 26 L 72 34 L 58 24 L 24 24 C 16 26, 16 36, 26 38 L 36 42 L 22 46 L 22 52 Z',
-        sf: { x1: 44, y1: 49, x2: 44, y2: 57 }
-      },
-      'Suzuka International Racing Course - Grand Prix': {
-        country: '🇯🇵', short: 'Suzuka',
-        path: 'M 26 54 L 68 54 L 72 51 L 75 54 L 96 52 C 102 48, 100 38, 90 36 L 76 34 L 68 24 L 52 38 L 42 32 L 32 38 L 22 28 C 16 24, 14 34, 22 38 L 46 34 L 58 46 L 26 54 Z',
-        sf: { x1: 48, y1: 50, x2: 48, y2: 58 }
-      },
-      'Fuji International Speedway - Grand Prix': {
-        country: '🇯🇵', short: 'Fuji Speedway',
-        path: 'M 20 56 L 96 56 L 86 42 L 94 32 L 76 22 C 64 20, 56 28, 62 36 L 48 34 L 42 42 L 32 36 L 24 44 L 20 56 Z',
-        sf: { x1: 58, y1: 52, x2: 58, y2: 60 }
-      },
-      'Oran Park Raceway - Grand Prix': {
-        country: '🇦🇺', short: 'Oran Park',
-        path: 'M 22 52 L 82 54 L 94 42 L 80 28 L 54 38 L 36 26 L 22 32 L 46 42 L 22 52 Z',
-        sf: { x1: 52, y1: 49, x2: 52, y2: 57 }
-      },
-      'Mobility Resort Motegi - Grand Prix': {
-        country: '🇯🇵', short: 'Motegi',
-        path: 'M 22 54 L 78 54 L 84 46 L 96 46 L 96 28 L 74 28 L 66 36 L 46 24 L 24 26 L 28 38 L 20 44 L 22 54 Z',
-        sf: { x1: 50, y1: 50, x2: 50, y2: 58 }
-      },
-      'Adelaide Street Circuit': {
-        country: '🇦🇺', short: 'Adelaide',
-        path: 'M 24 54 L 78 54 L 94 46 L 94 26 L 72 26 L 72 36 L 46 36 L 46 24 L 26 24 L 26 42 L 22 45 L 24 54 Z',
-        sf: { x1: 50, y1: 50, x2: 50, y2: 58 }
-      },
-      'Tsukuba Circuit - 2000 Full': {
-        country: '🇯🇵', short: 'Tsukuba',
-        path: 'M 28 54 L 78 54 C 94 54, 96 36, 82 32 L 58 28 L 52 38 L 40 28 L 22 32 C 16 36, 18 54, 28 54 Z',
-        sf: { x1: 52, y1: 50, x2: 52, y2: 58 }
-      },
-      'Phillip Island Circuit': {
-        country: '🇦🇺', short: 'Phillip Island',
-        path: 'M 22 54 L 82 54 C 96 54, 98 38, 86 34 L 72 34 L 68 24 L 54 24 L 48 34 L 34 26 L 20 34 C 14 40, 16 54, 22 54 Z',
-        sf: { x1: 52, y1: 50, x2: 52, y2: 58 }
-      },
-      'Winton Motor Raceway - National Circuit': {
-        country: '🇦🇺', short: 'Winton',
-        path: 'M 22 52 L 76 52 L 84 40 L 96 42 L 96 26 L 74 26 L 74 36 L 56 36 L 56 26 L 34 26 L 34 38 L 22 38 L 22 52 Z',
-        sf: { x1: 48, y1: 48, x2: 48, y2: 56 }
-      },
-      'Sandown International Motor Raceway': {
-        country: '🇦🇺', short: 'Sandown',
-        path: 'M 22 54 L 88 54 L 96 44 L 88 32 L 76 34 L 72 26 L 26 26 L 18 36 L 24 44 L 22 54 Z',
-        sf: { x1: 54, y1: 50, x2: 54, y2: 58 }
-      },
-      'Shell V-Power Motorsport Park at The Bend - GT Circuit': {
-        country: '🇦🇺', short: 'The Bend GT',
-        path: 'M 20 56 L 84 56 L 96 46 L 92 30 L 76 22 L 58 28 L 46 20 L 28 26 L 24 40 L 34 46 L 20 56 Z',
-        sf: { x1: 52, y1: 52, x2: 52, y2: 60 }
-      },
-      'MotorLand Aragón - Outer': {
-        country: '🇪🇸', short: 'MotorLand Aragón',
-        path: 'M 22 52 L 88 56 C 98 56, 98 44, 88 44 L 54 40 L 48 28 L 36 24 L 24 32 L 28 42 L 20 46 L 22 52 Z',
-        sf: { x1: 42, y1: 49, x2: 42, y2: 57 }
-      },
-      'Autodromo Internazionale del Mugello - Grand Prix': {
-        country: '🇮🇹', short: 'Mugello',
-        path: 'M 22 54 L 84 54 C 96 54, 98 42, 88 38 L 74 36 L 68 24 L 54 24 L 48 34 L 36 26 L 22 32 C 14 36, 14 54, 22 54 Z',
-        sf: { x1: 52, y1: 50, x2: 52, y2: 58 }
+        country: '🇺🇸', short: 'Laguna Seca', sprite: { col: 3, row: 1 }
       },
       'Autódromo José Carlos Pace - Grand Prix': {
-        country: '🇧🇷', short: 'Interlagos',
-        path: 'M 24 54 L 74 58 L 86 48 L 76 38 L 54 42 L 46 32 L 64 26 L 88 26 L 94 18 L 42 20 L 24 34 L 28 44 L 20 48 L 24 54 Z',
-        sf: { x1: 48, y1: 52, x2: 48, y2: 60 }
+        country: '🇧🇷', short: 'Interlagos', sprite: { col: 0, row: 2 }
+      },
+      'Mount Panorama Circuit': {
+        country: '🇦🇺', short: 'Bathurst', sprite: { col: 1, row: 2 }
+      },
+      'Suzuka International Racing Course - Grand Prix': {
+        country: '🇯🇵', short: 'Suzuka', sprite: { col: 2, row: 2 }
+      },
+      'Autodromo Internazionale Enzo e Dino Ferrari - Grand Prix': {
+        country: '🇮🇹', short: 'Imola', sprite: { col: 3, row: 2 }
+      },
+      'Circuit Paul Ricard - Grand Prix': {
+        country: '🇫🇷', short: 'Paul Ricard'
+      },
+      'Nürburgring Grand-Prix-Strecke - Grand Prix': {
+        country: '🇩🇪', short: 'Nürburgring GP'
+      },
+      'Silverstone Circuit - Grand Prix': {
+        country: '🇬🇧', short: 'Silverstone GP'
+      },
+      'St. Petersburg Grand Prix - Grand Prix': {
+        country: '🇺🇸', short: 'St. Petersburg'
+      },
+      'Lime Rock Park - Grand Prix': {
+        country: '🇺🇸', short: 'Lime Rock'
+      },
+      'Virginia International Raceway - Full Course': {
+        country: '🇺🇸', short: 'VIR Full'
+      },
+      'Long Beach Street Circuit': {
+        country: '🇺🇸', short: 'Long Beach'
+      },
+      'Mid-Ohio Sports Car Course - Full Course': {
+        country: '🇺🇸', short: 'Mid-Ohio'
+      },
+      'Sonoma Raceway - Cup Long': {
+        country: '🇺🇸', short: 'Sonoma'
+      },
+      'Circuit of the Americas - Grand Prix': {
+        country: '🇺🇸', short: 'COTA'
+      },
+      'Canadian Tire Motorsports Park': {
+        country: '🇨🇦', short: 'Mosport'
+      },
+      'Brands Hatch Circuit - Grand Prix': {
+        country: '🇬🇧', short: 'Brands Hatch GP'
+      },
+      'Hockenheimring Baden-Württemberg - Grand Prix': {
+        country: '🇩🇪', short: 'Hockenheimring'
+      },
+      'Circuit Zolder - Grand Prix': {
+        country: '🇧🇪', short: 'Zolder'
+      },
+      'Oulton Park Circuit - International': {
+        country: '🇬🇧', short: 'Oulton Park'
+      },
+      'Misano World Circuit Marco Simoncelli - Grand Prix': {
+        country: '🇮🇹', short: 'Misano'
+      },
+      'Okayama International Circuit - Full Course': {
+        country: '🇯🇵', short: 'Okayama'
+      },
+      'Fuji International Speedway - Grand Prix': {
+        country: '🇯🇵', short: 'Fuji Speedway'
+      },
+      'Oran Park Raceway - Grand Prix': {
+        country: '🇦🇺', short: 'Oran Park'
+      },
+      'Mobility Resort Motegi - Grand Prix': {
+        country: '🇯🇵', short: 'Motegi'
+      },
+      'Adelaide Street Circuit': {
+        country: '🇦🇺', short: 'Adelaide'
+      },
+      'Tsukuba Circuit - 2000 Full': {
+        country: '🇯🇵', short: 'Tsukuba'
+      },
+      'Phillip Island Circuit': {
+        country: '🇦🇺', short: 'Phillip Island'
+      },
+      'Winton Motor Raceway - National Circuit': {
+        country: '🇦🇺', short: 'Winton'
+      },
+      'Sandown International Motor Raceway': {
+        country: '🇦🇺', short: 'Sandown'
+      },
+      'Shell V-Power Motorsport Park at The Bend - GT Circuit': {
+        country: '🇦🇺', short: 'The Bend GT'
+      },
+      'MotorLand Aragón - Outer': {
+        country: '🇪🇸', short: 'MotorLand Aragón'
+      },
+      'Autodromo Internazionale del Mugello - Grand Prix': {
+        country: '🇮🇹', short: 'Mugello'
       }
     };
 
@@ -428,11 +352,6 @@
           11: 'Mount Panorama Circuit',
           12: 'Circuit des 24 Heures du Mans - 24 Heures du Mans',
         },
-        defaultMeta: {
-          1: ['Porsche 911 GT3 R (992)', 'Ferrari 296 GT3', 'BMW M4 GT3 EVO'],
-          2: ['BMW M4 GT3 EVO', 'Mercedes-AMG GT3 2020', 'Porsche 911 GT3 R (992)'],
-          3: ['McLaren 720S GT3 EVO', 'Ferrari 296 GT3', 'Porsche 911 GT3 R (992)'],
-        },
       },
       {
         id: 'gt3-fixed',
@@ -458,11 +377,6 @@
           10: 'Red Bull Ring - Grand Prix',
           11: 'Mount Panorama Circuit',
           12: 'Circuit des 24 Heures du Mans - 24 Heures du Mans',
-        },
-        defaultMeta: {
-          1: ['Porsche 911 GT3 R (992)', 'BMW M4 GT3 EVO', 'Ferrari 296 GT3'],
-          2: ['BMW M4 GT3 EVO', 'Porsche 911 GT3 R (992)', 'Mercedes-AMG GT3 2020'],
-          3: ['Porsche 911 GT3 R (992)', 'Ferrari 296 GT3', 'McLaren 720S GT3 EVO'],
         },
       },
       {
@@ -493,10 +407,6 @@
           11: 'Mount Panorama Circuit',
           12: 'Circuit des 24 Heures du Mans - 24 Heures du Mans',
         },
-        defaultMeta: {
-          1: ['Ferrari 296 GT3', 'Porsche 911 GT3 R (992)', 'BMW M4 GT3 EVO'],
-          2: ['BMW M4 GT3 EVO', 'Mercedes-AMG GT3 2020', 'McLaren 720S GT3 EVO'],
-        },
       },
       {
         id: 'gt3-eu',
@@ -522,10 +432,6 @@
           10: 'Oulton Park Circuit - International',
           11: 'Misano World Circuit Marco Simoncelli - Grand Prix',
           12: 'Silverstone Circuit - Grand Prix',
-        },
-        defaultMeta: {
-          1: ['Porsche 911 GT3 R (992)', 'Ferrari 296 GT3', 'McLaren 720S GT3 EVO'],
-          2: ['Porsche 911 GT3 R (992)', 'Ferrari 296 GT3', 'BMW M4 GT3 EVO'],
         },
       },
       {
@@ -553,10 +459,6 @@
           11: 'Circuit of the Americas - Grand Prix',
           12: 'Canadian Tire Motorsports Park',
         },
-        defaultMeta: {
-          1: ['BMW M4 GT3 EVO', 'Porsche 911 GT3 R (992)', 'Ferrari 296 GT3'],
-          2: ['BMW M4 GT3 EVO', 'Mercedes-AMG GT3 2020', 'Porsche 911 GT3 R (992)'],
-        },
       },
       {
         id: 'gt3-ap',
@@ -582,10 +484,6 @@
           10: 'Sandown International Motor Raceway',
           11: 'Mount Panorama Circuit',
           12: 'Shell V-Power Motorsport Park at The Bend - GT Circuit',
-        },
-        defaultMeta: {
-          1: ['Ferrari 296 GT3', 'Porsche 911 GT3 R (992)', 'McLaren 720S GT3 EVO'],
-          2: ['McLaren 720S GT3 EVO', 'Ferrari 296 GT3', 'Porsche 911 GT3 R (992)'],
         },
       },
       {
@@ -613,10 +511,6 @@
           11: 'Road America - Full Course',
           12: 'Circuit de Spa-Francorchamps - Grand Prix Pits',
         },
-        defaultMeta: {
-          1: ['Porsche 911 GT3 R (992)', 'BMW M4 GT3 EVO', 'Ferrari 296 GT3'],
-          2: ['McLaren 720S GT3 EVO', 'Ferrari 296 GT3', 'Porsche 911 GT3 R (992)'],
-        },
       },
       {
         id: 'imsa-fixed',
@@ -643,10 +537,6 @@
           11: 'Road America - Full Course',
           12: 'Circuit de Spa-Francorchamps - Grand Prix Pits',
         },
-        defaultMeta: {
-          1: ['BMW M4 GT3 EVO', 'Porsche 911 GT3 R (992)', 'Mercedes-AMG GT3 2020'],
-          2: ['Ferrari 296 GT3', 'McLaren 720S GT3 EVO', 'Porsche 911 GT3 R (992)'],
-        },
       },
       {
         id: 'imsa-endurance',
@@ -672,10 +562,6 @@
           5: 'Autodromo Internazionale del Mugello - Grand Prix',
           6: 'Road America - Full Course',
         },
-        defaultMeta: {
-          1: ['Porsche 911 GT3 R (992)', 'BMW M4 GT3 EVO', 'Ferrari 296 GT3'],
-          2: ['Ferrari 296 GT3', 'Porsche 911 GT3 R (992)', 'McLaren 720S GT3 EVO'],
-        },
       },
       {
         id: 'global-endurance',
@@ -699,10 +585,6 @@
           4: 'Autodromo Internazionale Enzo e Dino Ferrari - Grand Prix',
           5: 'Autódromo José Carlos Pace - Grand Prix',
           6: 'Circuit de Spa-Francorchamps - Grand Prix Pits',
-        },
-        defaultMeta: {
-          1: ['McLaren 720S GT3 EVO', 'Porsche 911 GT3 R (992)', 'BMW M4 GT3 EVO'],
-          2: ['BMW M4 GT3 EVO', 'Porsche 911 GT3 R (992)', 'Ferrari 296 GT3'],
         },
       },
     ];
@@ -759,8 +641,8 @@
       const dot = document.getElementById('metaSyncDot');
       if (!dot) return;
       dot.className = ok
-        ? 'h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]'
-        : 'h-1.5 w-1.5 rounded-full bg-slate-500';
+        ? 'h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]'
+        : 'h-2 w-2 rounded-full bg-slate-500';
     }
 
     async function tryAutoLoadMetaJson() {
@@ -771,9 +653,7 @@
         if (applyMetaPayload(data)) {
           renderSeriesFeed();
         }
-      } catch (err) {
-        // При открытии через file:// браузер может блокировать fetch — остаётся ручная кнопка meta.json или кэш
-      }
+      } catch (err) {}
     }
 
     function loadSavedState() {
@@ -872,6 +752,7 @@
       return { track: series.tracks[seasonWeek] || 'Трасса уточняется', roundIndex: seasonWeek, isOffWeek: false };
     }
 
+    // Возвращает пустой массив, если нет ни ручных данных, ни данных из meta.json
     function getMetaCars(series, seasonWeek) {
       const key = series.id + '_w' + seasonWeek;
       if (state.customMeta[key] && Array.isArray(state.customMeta[key]) && state.customMeta[key].length === 3) {
@@ -880,11 +761,7 @@
       if (state.apiMeta[series.id] && Array.isArray(state.apiMeta[series.id]) && state.apiMeta[series.id].length > 0) {
         return state.apiMeta[series.id];
       }
-      const lookupWeek = series.biweekly ? Math.ceil(seasonWeek / 2) : seasonWeek;
-      if (series.defaultMeta && series.defaultMeta[lookupWeek]) {
-        return series.defaultMeta[lookupWeek];
-      }
-      return ['Porsche 911 GT3 R (992)', 'BMW M4 GT3 EVO', 'Ferrari 296 GT3'];
+      return [];
     }
 
     function shortenCarName(car) {
@@ -906,22 +783,20 @@
       return {
         country: '🏁',
         short: trackName.split(' - ')[0],
-        path: 'M 22 54 L 86 54 C 98 54, 98 30, 84 26 L 34 26 C 18 26, 18 54, 22 54 Z',
-        sf: { x1: 54, y1: 50, x2: 54, y2: 58 }
       };
     }
 
-    function renderTrackSvg(trackName, sizeClass) {
-      const boxSize = sizeClass || 'h-16 w-24';
+    // Если трасса есть среди 12 в tracks.jpg — рендерим её кусок; иначе возвращаем пустую строку
+    function renderTrackImage(trackName, sizeClass) {
       const profile = getTrackMeta(trackName);
-      const sf = profile.sf || { x1: 50, y1: 50, x2: 50, y2: 58 };
+      if (!profile.sprite) return '';
+      const boxSize = sizeClass || 'h-16 w-24';
+      const posX = SPRITE_COLS[profile.sprite.col];
+      const posY = SPRITE_ROWS[profile.sprite.row];
       return (
-        '<div class="flex ' + boxSize + ' shrink-0 items-center justify-center rounded-xl border border-blue-400/15 bg-slate-950/70 p-1">' +
-          '<svg viewBox="0 0 120 80" class="h-full w-full track-svg-glow" fill="none" aria-hidden="true">' +
-            '<path d="' + profile.path + '" stroke="rgba(59, 130, 246, 0.24)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" />' +
-            '<path d="' + profile.path + '" stroke="#93c5fd" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />' +
-            '<line x1="' + sf.x1 + '" y1="' + sf.y1 + '" x2="' + sf.x2 + '" y2="' + sf.y2 + '" stroke="#fbbf24" stroke-width="2.6" stroke-linecap="round" />' +
-          '</svg>' +
+        '<div class="' + boxSize + ' track-sprite shrink-0 rounded-xl border border-blue-400/15 bg-[#0b101b]" ' +
+          'style="background-position: ' + posX + ' ' + posY + ';" ' +
+          'aria-hidden="true">' +
         '</div>'
       );
     }
@@ -984,25 +859,29 @@
           const nextTrackMeta = nextInfo && !nextInfo.isOffWeek ? getTrackMeta(nextInfo.track) : null;
           const metaCars = getMetaCars(series, currentW);
 
-          const metaChipsHtml = currInfo.isOffWeek
+          const chipsHtml = metaCars.length > 0
+            ? '<div class="flex flex-wrap items-center gap-1.5">' +
+                metaCars
+                  .map((car, idx) => {
+                    const style =
+                      idx === 0
+                        ? 'border-amber-400/40 bg-amber-400/15 text-amber-200 font-semibold'
+                        : 'border-slate-700/80 bg-surface-950/70 text-slate-300';
+                    return (
+                      '<span class="inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] ' + style + '">' +
+                        '<span class="text-[10px] opacity-70">#' + (idx + 1) + '</span>' +
+                        '<span>' + escapeHtml(shortenCarName(car)) + '</span>' +
+                      '</span>'
+                    );
+                  })
+                  .join('') +
+              '</div>'
+            : '<div></div>';
+
+          const metaRowHtml = currInfo.isOffWeek
             ? ''
             : '<div class="mt-2.5 flex items-center justify-between gap-1.5">' +
-                '<div class="flex flex-wrap items-center gap-1.5">' +
-                  metaCars
-                    .map((car, idx) => {
-                      const style =
-                        idx === 0
-                          ? 'border-amber-400/40 bg-amber-400/15 text-amber-200 font-semibold'
-                          : 'border-slate-700/80 bg-surface-950/70 text-slate-300';
-                      return (
-                        '<span class="inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] ' + style + '">' +
-                          '<span class="text-[10px] opacity-70">#' + (idx + 1) + '</span>' +
-                          '<span>' + escapeHtml(shortenCarName(car)) + '</span>' +
-                        '</span>'
-                      );
-                    })
-                    .join('') +
-                '</div>' +
+                chipsHtml +
                 '<button type="button" onclick="event.stopPropagation(); openMetaModal(\'' + series.id + '\', ' + currentW + ')" class="shrink-0 rounded-lg border border-slate-700/80 bg-surface-850 p-1.5 text-slate-400 transition hover:text-white active:scale-95" aria-label="Изменить мету">' +
                   '<svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">' +
                     '<path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />' +
@@ -1046,7 +925,7 @@
                   '<span class="text-slate-300">' + escapeHtml(startInfo.scheduleLabel) + '</span>' +
                   '<span class="font-semibold text-emerald-300">' + escapeHtml(startInfo.nextLabel) + '</span>' +
                 '</div>' +
-                '<div class="mt-3 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-surface-950/75 px-3 py-2.5">' +
+                '<div class="mt-3 flex min-h-[76px] items-center justify-between gap-3 rounded-xl border border-white/10 bg-surface-950/75 px-3 py-2.5">' +
                   '<div class="min-w-0 flex-1">' +
                     '<div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-400">' +
                       '<span>W' + currentW + '</span><span>·</span><span>' + formatWeekDate(currentW) + '</span>' +
@@ -1057,9 +936,9 @@
                     '</div>' +
                     '<p class="mt-0.5 truncate text-[11px] text-slate-400">' + escapeHtml(currInfo.track) + '</p>' +
                   '</div>' +
-                  (currInfo.isOffWeek ? '' : renderTrackSvg(currInfo.track, 'h-16 w-24')) +
+                  (currInfo.isOffWeek ? '' : renderTrackImage(currInfo.track, 'h-16 w-24')) +
                 '</div>' +
-                metaChipsHtml +
+                metaRowHtml +
                 nextRowHtml +
               '</div>' +
             '</article>'
@@ -1122,7 +1001,7 @@
             metaChipsSeasonHtml;
 
         return (
-          '<div class="flex items-center justify-between gap-3 rounded-2xl border p-3 ' + borderClass + '">' +
+          '<div class="flex min-h-[68px] items-center justify-between gap-3 rounded-2xl border p-3 ' + borderClass + '">' +
             '<div class="min-w-0 flex-1">' +
               '<div class="flex items-center gap-2">' +
                 '<span class="text-xs font-extrabold text-slate-300">W' + w.week + '</span>' +
@@ -1131,7 +1010,7 @@
               '</div>' +
               bodyHtml +
             '</div>' +
-            (info.isOffWeek ? '' : renderTrackSvg(info.track, 'h-14 w-20')) +
+            (info.isOffWeek ? '' : renderTrackImage(info.track, 'h-14 w-20')) +
           '</div>'
         );
       }).join('');
