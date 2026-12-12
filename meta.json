@@ -2,21 +2,22 @@
   "series": {
     "gt3-fixed": {
       "season_name": "13th Week - GT3 Challenge Fixed - 2026 Season 4",
-      "subsession_id": "90720217",
-      "strength_of_field": 4947.0,
+      "subsession_id": "90720220",
+      "strength_of_field": 2755.0,
       "top_3": [
         "BMW M4 GT3 EVO",
         "Corvette",
-        "Car ID 173"
+        "McLaren"
       ],
       "scores": {
-        "BMW M4 GT3 EVO": 37,
-        "Corvette": 3,
-        "Car ID 173": 3,
-        "McLaren": 2,
-        "Lamborghini": 1,
-        "Car ID 176": 1,
-        "Mercedes": 1
+        "BMW M4 GT3 EVO": 24,
+        "Corvette": 11,
+        "McLaren": 4,
+        "Mercedes": 2,
+        "Lamborghini": 2,
+        "Porsche": 2,
+        "Ferrari": 2,
+        "Car ID 206": 1
       }
     }
   }
