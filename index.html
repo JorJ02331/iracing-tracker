@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iRacing 2027S1 — GT3 &amp; Endurance Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            surface: {
+              950: '#080a0f',
+              900: '#0e121b',
+              850: '#141925',
+              800: '#1b2232',
+              700: '#263046',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      background-color: #080a0f;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glass-header {
+      background: rgba(14, 18, 27, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .track-svg-glow {
+      filter: drop-shadow(0 0 6px rgba(147, 197, 253, 0.35));
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-surface-950 text-slate-100 antialiased selection:bg-blue-500/30 selection:text-blue-200">
+  <div id="app" class="mx-auto flex min-h-screen w-full max-w-xl flex-col pb-10">
+    <header class="glass-header sticky top-0 z-30 border-b border-slate-800/80 px-3.5 py-2.5">
+      <div class="flex items-center gap-2">
+        <select
+          id="customWeekSelect"
+          aria-label="Выбор недели сезона"
+          class="min-w-0 shrink-0 rounded-xl border border-slate-700/80 bg-surface-850 px-2.5 py-2 text-xs font-semibold text-white focus:border-blue-500 focus:outline-none"
+        ></select>
+
+        <!-- Скрытый input для ручной загрузки meta.json при открытии через file:// -->
+        <input id="metaFileInput" type="file" accept=".json,application/json" class="hidden" />
+        <button
+          id="loadMetaFileBtn"
+          type="button"
+          title="Подгрузить meta.json из папки скрипта"
+          class="inline-flex shrink-0 items-center gap-1 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20 active:scale-95"
+        >
+          <span>meta.json</span>
+          <span id="metaSyncDot" class="h-1.5 w-1.5 rounded-full bg-slate-500"></span>
+        </button>
+
+        <button
+          id="openSeriesModalBtn"
+          type="button"
+          class="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-blue-500/40 bg-blue-500/15 px-3 py-2 text-xs font-semibold text-blue-300 transition hover:bg-blue-500/25 active:scale-95"
+        >
+          <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+          </svg>
+          <span class="whitespace-nowrap">Мои серии</span>
+          <span id="activeSeriesCountBadge" class="rounded-md bg-blue-500/30 px-1.5 py-0.5 text-[11px] font-bold text-white">10</span>
+        </button>
+      </div>
+
+      <div id="categoryTabs" class="no-scrollbar mt-2 flex w-full gap-1.5 overflow-x-auto pb-0.5">
+        <button type="button" data-category="all" class="cat-tab shrink-0 whitespace-nowrap rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-slate-950 transition active:scale-95">Все</button>
+        <button type="button" data-category="gt3-sprint" class="cat-tab shrink-0 whitespace-nowrap rounded-xl border border-slate-800 bg-surface-900 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-surface-850 active:scale-95">GT3</button>
+        <button type="button" data-category="gt3-regional" class="cat-tab shrink-0 whitespace-nowrap rounded-xl border border-slate-800 bg-surface-900 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-surface-850 active:scale-95">Регионы</button>
+        <button type="button" data-category="endurance-imsa" class="cat-tab shrink-0 whitespace-nowrap rounded-xl border border-slate-800 bg-surface-900 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-surface-850 active:scale-95">IMSA</button>
+        <button type="button" data-category="endura" class="cat-tab shrink-0 whitespace-nowrap rounded-xl border border-slate-800 bg-surface-900 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-surface-850 active:scale-95">Endura</button>
+      </div>
+    </header>
+
+    <main id="seriesFeed" class="flex flex-col gap-3 px-3.5 pt-3"></main>
+  </div>
+
+  <!-- Модальное окно "Мои серии" -->
+  <div id="seriesModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/80 backdrop-blur-xs sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="seriesModalTitle">
+    <div class="flex max-h-[85vh] w-full max-w-lg flex-col rounded-t-3xl border border-slate-800 bg-surface-900 p-4 shadow-2xl sm:rounded-3xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h2 id="seriesModalTitle" class="text-base font-bold text-white">Мои серии</h2>
+          <p class="text-xs text-slate-400">Отметь серии для отображения на главном экране</p>
+        </div>
+        <button id="closeSeriesModalBtn" type="button" class="rounded-xl bg-surface-850 p-2 text-slate-300 transition hover:bg-surface-800 hover:text-white active:scale-95" aria-label="Закрыть окно выбора серий">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="seriesCheckboxList" class="mt-3 flex-1 space-y-2 overflow-y-auto pr-1"></div>
+      <div class="mt-4 border-t border-slate-800 pt-3">
+        <button id="saveAndCloseModalBtn" type="button" class="w-full rounded-2xl bg-blue-600 py-3 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-500 active:scale-[0.99]">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно расписания сезона -->
+  <div id="seasonScheduleModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/80 backdrop-blur-xs sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="seasonScheduleTitle">
+    <div class="flex max-h-[90vh] w-full max-w-xl flex-col rounded-t-3xl border border-slate-800 bg-surface-900 shadow-2xl sm:rounded-3xl">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-800 p-4">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="seasonScheduleBadge" class="rounded-md border border-blue-500/30 bg-blue-500/20 px-2 py-0.5 text-[11px] font-bold text-blue-300">GT3</span>
+            <span id="seasonScheduleTiming" class="truncate text-xs font-medium text-emerald-400">Каждые 2 ч в :00</span>
+          </div>
+          <h2 id="seasonScheduleTitle" class="mt-1 truncate text-base font-extrabold text-white">GT3 Sprint Series by Simucube</h2>
+          <p class="mt-0.5 text-[11px] text-slate-400">Расписание всего сезона · 2027 Season 1</p>
+        </div>
+        <button id="closeSeasonScheduleBtn" type="button" class="shrink-0 rounded-xl bg-surface-850 p-2 text-slate-300 transition hover:bg-surface-800 hover:text-white active:scale-95" aria-label="Закрыть расписание сезона">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="seasonScheduleList" class="flex-1 space-y-2 overflow-y-auto p-4"></div>
+    </div>
+  </div>
+
+  <!-- Модальное окно редактирования меты -->
+  <div id="metaModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/80 backdrop-blur-xs sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="metaModalTitle">
+    <div class="w-full max-w-md rounded-t-3xl border border-slate-800 bg-surface-900 p-4 shadow-2xl sm:rounded-3xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h2 id="metaModalTitle" class="text-base font-bold text-white">Мета на трассу</h2>
+          <p id="metaModalSubtitle" class="text-xs text-slate-400">Топ-3 быстрые машины в топ-сплитах</p>
+        </div>
+        <button id="closeMetaModalBtn" type="button" class="rounded-xl bg-surface-850 p-2 text-slate-300 transition hover:bg-surface-800 hover:text-white active:scale-95">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="metaEditForm" class="mt-3 space-y-3">
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-amber-300">#1 Быстрейшая машина</label>
+          <input id="metaCar1Input" type="text" required class="w-full rounded-xl border border-slate-700 bg-surface-850 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-300">#2 Машина</label>
+          <input id="metaCar2Input" type="text" required class="w-full rounded-xl border border-slate-700 bg-surface-850 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-300">#3 Машина</label>
+          <input id="metaCar3Input" type="text" required class="w-full rounded-xl border border-slate-700 bg-surface-850 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none" />
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button id="resetMetaDefaultBtn" type="button" class="rounded-xl border border-slate-700 bg-surface-850 px-3.5 py-2.5 text-xs font-semibold text-slate-300 transition hover:bg-surface-800 active:scale-95">Сбросить</button>
+          <button type="submit" class="flex-1 rounded-xl bg-blue-600 py-2.5 text-sm font-bold text-white transition hover:bg-blue-500 active:scale-95">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SEASON_WEEKS = [
+      { week: 1, startDate: '2026-12-15' },
+      { week: 2, startDate: '2026-12-22' },
+      { week: 3, startDate: '2026-12-29' },
+      { week: 4, startDate: '2027-01-05' },
+      { week: 5, startDate: '2027-01-12' },
+      { week: 6, startDate: '2027-01-19' },
+      { week: 7, startDate: '2027-01-26' },
+      { week: 8, startDate: '2027-02-02' },
+      { week: 9, startDate: '2027-02-09' },
+      { week: 10, startDate: '2027-02-16' },
+      { week: 11, startDate: '2027-02-23' },
+      { week: 12, startDate: '2027-03-02' },
+    ];
+
+    const TRACK_PROFILES = {
+      'Autodromo Nazionale Monza - Grand Prix': {
+        country: '🇮🇹', short: 'Monza',
+        path: 'M 24 65 L 88 65 L 91 62 L 94 65 L 103 64 C 107 58, 102 46, 93 38 L 85 34 L 82 36 L 79 33 L 73 23 C 70 18, 62 18, 56 20 L 45 21 C 41 21, 39 25, 40 30 L 42 42 L 31 46 L 28 44 L 24 48 L 18 52 C 13 56, 15 65, 24 65 Z',
+        sf: { x1: 58, y1: 61, x2: 58, y2: 69 }
+      },
+      'Circuit de Spa-Francorchamps - Grand Prix Pits': {
+        country: '🇧🇪', short: 'Spa-Francorchamps',
+        path: 'M 22 21 L 17 26 L 26 36 L 31 35 L 62 19 L 66 22 L 71 20 L 78 26 L 66 34 L 74 42 C 79 46, 86 43, 84 37 L 95 43 L 92 50 L 104 56 C 108 59, 106 65, 98 64 L 68 56 L 44 46 L 34 38 L 31 41 L 28 38 L 22 21 Z',
+        sf: { x1: 23, y1: 31, x2: 28, y2: 27 }
+      },
+      'Watkins Glen International - Boot': {
+        country: '🇺🇸', short: 'Watkins Glen Boot',
+        path: 'M 24 27 L 62 23 L 68 29 L 65 35 L 54 39 L 22 43 L 20 41 L 17 44 L 14 52 C 14 58, 22 60, 29 56 L 44 50 L 48 64 L 64 66 L 62 56 L 74 52 L 82 58 L 96 54 C 102 51, 100 42, 92 40 L 82 36 L 86 28 C 87 22, 78 19, 70 21 L 24 27 Z',
+        sf: { x1: 42, y1: 21, x2: 43, y2: 29 }
+      },
+      'Watkins Glen International - Classic Boot': {
+        country: '🇺🇸', short: 'Watkins Glen Boot',
+        path: 'M 24 27 L 62 23 L 68 29 L 65 35 L 54 39 L 22 43 L 20 41 L 17 44 L 14 52 C 14 58, 22 60, 29 56 L 44 50 L 48 64 L 64 66 L 62 56 L 74 52 L 82 58 L 96 54 C 102 51, 100 42, 92 40 L 82 36 L 86 28 C 87 22, 78 19, 70 21 L 24 27 Z',
+        sf: { x1: 42, y1: 21, x2: 43, y2: 29 }
+      },
+      'Road America - Full Course': {
+        country: '🇺🇸', short: 'Road America',
+        path: 'M 32 62 L 32 18 L 48 18 L 48 30 L 64 30 L 64 46 L 56 46 L 56 38 L 46 38 L 46 52 L 66 52 C 88 52, 94 34, 80 28 C 72 25, 70 34, 78 40 L 96 48 L 102 56 L 94 66 L 84 60 L 42 66 L 32 62 Z',
+        sf: { x1: 28, y1: 40, x2: 36, y2: 40 }
+      },
+      'Circuit Paul Ricard - Grand Prix': {
+        country: '🇫🇷', short: 'Paul Ricard',
+        path: 'M 18 52 L 54 52 L 57 49 L 60 52 L 96 52 C 104 52, 106 42, 98 38 L 84 36 C 78 36, 78 43, 85 44 L 88 46 L 64 46 L 58 34 L 46 34 L 42 42 L 30 38 L 24 28 L 16 32 L 22 44 L 14 48 L 18 52 Z',
+        sf: { x1: 36, y1: 48, x2: 36, y2: 56 }
+      },
+      'Nürburgring Grand-Prix-Strecke - Grand Prix': {
+        country: '🇩🇪', short: 'Nürburgring GP',
+        path: 'M 30 22 L 74 22 L 78 26 L 64 32 L 72 38 L 84 32 L 94 40 L 84 52 L 64 64 C 58 67, 52 62, 56 56 L 64 46 L 48 42 L 36 48 L 28 44 L 24 47 L 20 42 L 26 30 L 30 22 Z',
+        sf: { x1: 52, y1: 18, x2: 52, y2: 26 }
+      },
+      'Daytona International Speedway - Road Course': {
+        country: '🇺🇸', short: 'Daytona Road',
+        path: 'M 24 62 L 60 66 L 96 62 C 106 58, 106 24, 94 20 L 66 20 L 63 23 L 60 20 L 28 20 C 16 24, 16 56, 26 60 L 38 48 L 32 38 L 44 34 L 52 46 L 64 36 L 76 42 L 72 52 L 88 52',
+        sf: { x1: 60, y1: 62, x2: 60, y2: 70 }
+      },
+      'Silverstone Circuit - Grand Prix': {
+        country: '🇬🇧', short: 'Silverstone GP',
+        path: 'M 34 62 L 64 62 L 72 54 L 62 46 L 68 42 L 42 36 L 34 26 L 44 18 L 62 22 L 72 18 L 82 26 L 88 22 L 96 32 L 90 56 L 78 66 L 66 60 L 34 62 Z',
+        sf: { x1: 48, y1: 58, x2: 48, y2: 66 }
+      },
+      'St. Petersburg Grand Prix - Grand Prix': {
+        country: '🇺🇸', short: 'St. Petersburg',
+        path: 'M 20 58 L 84 58 L 88 46 L 98 46 L 98 28 L 76 28 L 76 38 L 54 38 L 54 24 L 34 24 L 34 42 L 20 42 L 20 58 Z',
+        sf: { x1: 52, y1: 54, x2: 52, y2: 62 }
+      },
+      'Red Bull Ring - Grand Prix': {
+        country: '🇦🇹', short: 'Red Bull Ring',
+        path: 'M 24 58 L 68 54 L 54 22 L 84 36 L 72 44 L 94 46 L 98 56 L 86 64 L 24 58 Z',
+        sf: { x1: 46, y1: 52, x2: 46, y2: 60 }
+      },
+      'Mount Panorama Circuit': {
+        country: '🇦🇺', short: 'Bathurst',
+        path: 'M 20 56 L 74 62 L 82 54 L 74 44 L 88 38 L 96 28 L 86 20 L 72 24 L 62 18 L 48 22 L 36 28 L 22 36 L 26 42 L 20 46 L 16 52 L 20 56 Z',
+        sf: { x1: 44, y1: 55, x2: 43, y2: 63 }
+      },
+      'Circuit des 24 Heures du Mans - 24 Heures du Mans': {
+        country: '🇫🇷', short: 'Le Mans 24h',
+        path: 'M 22 44 L 32 32 L 42 36 L 48 26 L 72 24 L 75 21 L 78 24 L 94 24 L 97 21 L 100 24 L 106 24 L 92 54 L 78 52 L 76 62 L 60 58 L 48 52 L 36 54 L 33 57 L 30 53 L 24 54 L 22 44 Z',
+        sf: { x1: 25, y1: 37, x2: 31, y2: 42 }
+      },
+      'Lime Rock Park - Grand Prix': {
+        country: '🇺🇸', short: 'Lime Rock',
+        path: 'M 22 56 L 86 56 C 98 56, 98 40, 86 40 L 66 40 L 60 28 L 44 26 L 38 36 L 22 36 C 14 36, 14 56, 22 56 Z',
+        sf: { x1: 54, y1: 52, x2: 54, y2: 60 }
+      },
+      'Virginia International Raceway - Full Course': {
+        country: '🇺🇸', short: 'VIR Full',
+        path: 'M 24 62 L 68 62 L 72 52 L 56 46 L 66 36 L 82 38 L 94 26 L 86 18 L 72 22 L 58 18 L 44 28 L 32 38 L 20 48 L 28 54 L 24 62 Z',
+        sf: { x1: 46, y1: 58, x2: 46, y2: 66 }
+      },
+      'Long Beach Street Circuit': {
+        country: '🇺🇸', short: 'Long Beach',
+        path: 'M 26 56 C 48 52, 72 54, 94 60 L 98 54 L 84 48 L 84 30 L 64 30 L 64 40 L 42 40 L 42 26 L 24 26 L 22 44 C 16 46, 16 54, 24 54 L 26 56 Z',
+        sf: { x1: 58, y1: 50, x2: 57, y2: 58 }
+      },
+      'Mid-Ohio Sports Car Course - Full Course': {
+        country: '🇺🇸', short: 'Mid-Ohio',
+        path: 'M 32 58 L 76 58 L 86 48 L 96 52 L 100 38 L 84 32 L 74 40 L 58 24 L 34 24 L 24 34 C 18 40, 24 48, 34 44 L 32 58 Z',
+        sf: { x1: 54, y1: 54, x2: 54, y2: 62 }
+      },
+      'Sonoma Raceway - Cup Long': {
+        country: '🇺🇸', short: 'Sonoma',
+        path: 'M 34 62 L 74 58 L 88 46 L 94 32 L 82 22 L 66 28 L 54 22 L 42 32 L 28 30 C 18 32, 18 46, 30 48 L 38 54 L 34 62 Z',
+        sf: { x1: 54, y1: 56, x2: 55, y2: 64 }
+      },
+      'WeatherTech Raceway at Laguna Seca - 2026': {
+        country: '🇺🇸', short: 'Laguna Seca',
+        path: 'M 28 58 L 68 58 L 72 52 L 54 44 L 62 34 L 78 34 L 92 22 L 86 16 L 76 22 L 52 22 L 36 28 L 22 36 C 16 42, 22 50, 32 48 L 28 58 Z',
+        sf: { x1: 48, y1: 54, x2: 48, y2: 62 }
+      },
+      'Circuit of the Americas - Grand Prix': {
+        country: '🇺🇸', short: 'COTA',
+        path: 'M 22 56 L 56 62 L 62 52 L 72 56 L 82 48 L 96 54 L 102 44 L 64 20 L 56 26 L 52 34 L 44 36 L 40 44 L 32 46 L 20 48 L 22 56 Z',
+        sf: { x1: 38, y1: 55, x2: 37, y2: 63 }
+      },
+      'Canadian Tire Motorsports Park': {
+        country: '🇨🇦', short: 'Mosport',
+        path: 'M 24 52 L 76 58 L 94 48 L 98 34 L 84 26 L 72 34 L 58 22 L 42 22 L 32 32 L 20 34 C 14 38, 16 48, 24 52 Z',
+        sf: { x1: 50, y1: 51, x2: 49, y2: 59 }
+      },
+      'Brands Hatch Circuit - Grand Prix': {
+        country: '🇬🇧', short: 'Brands Hatch GP',
+        path: 'M 22 54 L 52 58 L 58 48 L 88 52 L 98 40 L 90 24 L 70 22 L 60 32 L 46 26 L 38 18 L 28 22 L 34 34 L 20 40 L 22 54 Z',
+        sf: { x1: 36, y1: 52, x2: 35, y2: 60 }
+      },
+      'Hockenheimring Baden-Württemberg - Grand Prix': {
+        country: '🇩🇪', short: 'Hockenheimring',
+        path: 'M 24 56 L 52 60 L 66 54 L 62 44 L 76 42 L 98 32 C 102 28, 98 22, 90 24 L 46 28 L 28 32 L 20 42 L 28 48 L 24 56 Z',
+        sf: { x1: 38, y1: 54, x2: 37, y2: 62 }
+      },
+      'Autodromo Internazionale Enzo e Dino Ferrari - Grand Prix': {
+        country: '🇮🇹', short: 'Imola',
+        path: 'M 18 46 L 44 42 L 47 39 L 50 42 L 64 38 L 67 35 L 70 38 L 86 30 C 92 27, 96 34, 90 38 L 82 44 L 94 50 L 86 58 L 72 52 L 68 55 L 64 52 L 32 58 L 18 54 L 18 46 Z',
+        sf: { x1: 30, y1: 40, x2: 31, y2: 48 }
+      },
+      'Circuit Zolder - Grand Prix': {
+        country: '🇧🇪', short: 'Zolder',
+        path: 'M 20 52 L 54 52 L 57 49 L 60 52 L 88 52 L 96 42 L 86 32 L 72 36 L 68 26 L 52 26 L 48 36 L 34 32 L 28 35 L 25 32 L 18 42 L 20 52 Z',
+        sf: { x1: 38, y1: 48, x2: 38, y2: 56 }
+      },
+      'Oulton Park Circuit - International': {
+        country: '🇬🇧', short: 'Oulton Park',
+        path: 'M 26 56 L 56 58 L 68 48 L 88 52 L 96 42 L 84 34 L 74 38 L 66 24 L 48 22 L 42 32 L 24 28 C 16 30, 16 42, 26 44 L 26 56 Z',
+        sf: { x1: 40, y1: 53, x2: 40, y2: 61 }
+      },
+      'Misano World Circuit Marco Simoncelli - Grand Prix': {
+        country: '🇮🇹', short: 'Misano',
+        path: 'M 24 54 L 66 56 L 72 48 L 88 52 L 96 40 L 84 26 L 62 24 L 54 34 L 42 26 L 26 30 L 32 42 L 20 46 L 24 54 Z',
+        sf: { x1: 44, y1: 51, x2: 44, y2: 59 }
+      },
+      'Okayama International Circuit - Full Course': {
+        country: '🇯🇵', short: 'Okayama',
+        path: 'M 22 52 L 66 54 L 74 44 L 94 46 L 98 34 L 84 26 L 72 34 L 58 24 L 24 24 C 16 26, 16 36, 26 38 L 36 42 L 22 46 L 22 52 Z',
+        sf: { x1: 44, y1: 49, x2: 44, y2: 57 }
+      },
+      'Suzuka International Racing Course - Grand Prix': {
+        country: '🇯🇵', short: 'Suzuka',
+        path: 'M 26 54 L 68 54 L 72 51 L 75 54 L 96 52 C 102 48, 100 38, 90 36 L 76 34 L 68 24 L 52 38 L 42 32 L 32 38 L 22 28 C 16 24, 14 34, 22 38 L 46 34 L 58 46 L 26 54 Z',
+        sf: { x1: 48, y1: 50, x2: 48, y2: 58 }
+      },
+      'Fuji International Speedway - Grand Prix': {
+        country: '🇯🇵', short: 'Fuji Speedway',
+        path: 'M 20 56 L 96 56 L 86 42 L 94 32 L 76 22 C 64 20, 56 28, 62 36 L 48 34 L 42 42 L 32 36 L 24 44 L 20 56 Z',
+        sf: { x1: 58, y1: 52, x2: 58, y2: 60 }
+      },
+      'Oran Park Raceway - Grand Prix': {
+        country: '🇦🇺', short: 'Oran Park',
+        path: 'M 22 52 L 82 54 L 94 42 L 80 28 L 54 38 L 36 26 L 22 32 L 46 42 L 22 52 Z',
+        sf: { x1: 52, y1: 49, x2: 52, y2: 57 }
+      },
+      'Mobility Resort Motegi - Grand Prix': {
+        country: '🇯🇵', short: 'Motegi',
+        path: 'M 22 54 L 78 54 L 84 46 L 96 46 L 96 28 L 74 28 L 66 36 L 46 24 L 24 26 L 28 38 L 20 44 L 22 54 Z',
+        sf: { x1: 50, y1: 50, x2: 50, y2: 58 }
+      },
+      'Adelaide Street Circuit': {
+        country: '🇦🇺', short: 'Adelaide',
+        path: 'M 24 54 L 78 54 L 94 46 L 94 26 L 72 26 L 72 36 L 46 36 L 46 24 L 26 24 L 26 42 L 22 45 L 24 54 Z',
+        sf: { x1: 50, y1: 50, x2: 50, y2: 58 }
+      },
+      'Tsukuba Circuit - 2000 Full': {
+        country: '🇯🇵', short: 'Tsukuba',
+        path: 'M 28 54 L 78 54 C 94 54, 96 36, 82 32 L 58 28 L 52 38 L 40 28 L 22 32 C 16 36, 18 54, 28 54 Z',
+        sf: { x1: 52, y1: 50, x2: 52, y2: 58 }
+      },
+      'Phillip Island Circuit': {
+        country: '🇦🇺', short: 'Phillip Island',
+        path: 'M 22 54 L 82 54 C 96 54, 98 38, 86 34 L 72 34 L 68 24 L 54 24 L 48 34 L 34 26 L 20 34 C 14 40, 16 54, 22 54 Z',
+        sf: { x1: 52, y1: 50, x2: 52, y2: 58 }
+      },
+      'Winton Motor Raceway - National Circuit': {
+        country: '🇦🇺', short: 'Winton',
+        path: 'M 22 52 L 76 52 L 84 40 L 96 42 L 96 26 L 74 26 L 74 36 L 56 36 L 56 26 L 34 26 L 34 38 L 22 38 L 22 52 Z',
+        sf: { x1: 48, y1: 48, x2: 48, y2: 56 }
+      },
+      'Sandown International Motor Raceway': {
+        country: '🇦🇺', short: 'Sandown',
+        path: 'M 22 54 L 88 54 L 96 44 L 88 32 L 76 34 L 72 26 L 26 26 L 18 36 L 24 44 L 22 54 Z',
+        sf: { x1: 54, y1: 50, x2: 54, y2: 58 }
+      },
+      'Shell V-Power Motorsport Park at The Bend - GT Circuit': {
+        country: '🇦🇺', short: 'The Bend GT',
+        path: 'M 20 56 L 84 56 L 96 46 L 92 30 L 76 22 L 58 28 L 46 20 L 28 26 L 24 40 L 34 46 L 20 56 Z',
+        sf: { x1: 52, y1: 52, x2: 52, y2: 60 }
+      },
+      'MotorLand Aragón - Outer': {
+        country: '🇪🇸', short: 'MotorLand Aragón',
+        path: 'M 22 52 L 88 56 C 98 56, 98 44, 88 44 L 54 40 L 48 28 L 36 24 L 24 32 L 28 42 L 20 46 L 22 52 Z',
+        sf: { x1: 42, y1: 49, x2: 42, y2: 57 }
+      },
+      'Autodromo Internazionale del Mugello - Grand Prix': {
+        country: '🇮🇹', short: 'Mugello',
+        path: 'M 22 54 L 84 54 C 96 54, 98 42, 88 38 L 74 36 L 68 24 L 54 24 L 48 34 L 36 26 L 22 32 C 14 36, 14 54, 22 54 Z',
+        sf: { x1: 52, y1: 50, x2: 52, y2: 58 }
+      },
+      'Autódromo José Carlos Pace - Grand Prix': {
+        country: '🇧🇷', short: 'Interlagos',
+        path: 'M 24 54 L 74 58 L 86 48 L 76 38 L 54 42 L 46 32 L 64 26 L 88 26 L 94 18 L 42 20 L 24 34 L 28 44 L 20 48 L 24 54 Z',
+        sf: { x1: 48, y1: 52, x2: 48, y2: 60 }
+      }
+    };
+
+    const SERIES_DATA = [
+      {
+        id: 'gt3-sprint',
+        name: 'GT3 Sprint Series by Simucube',
+        shortName: 'GT3 Sprint',
+        category: 'gt3-sprint',
+        badge: 'B · 40 мин',
+        accent: 'from-blue-600/20 to-indigo-950/30',
+        scheduleType: 'interval',
+        intervalHours: 2,
+        minuteOffset: 0,
+        scheduleText: 'Каждые 2 ч в :00',
+        tracks: {
+          1: 'Autodromo Nazionale Monza - Grand Prix',
+          2: 'Road America - Full Course',
+          3: 'Circuit Paul Ricard - Grand Prix',
+          4: 'Watkins Glen International - Boot',
+          5: 'Nürburgring Grand-Prix-Strecke - Grand Prix',
+          6: 'Daytona International Speedway - Road Course',
+          7: 'Silverstone Circuit - Grand Prix',
+          8: 'Circuit de Spa-Francorchamps - Grand Prix Pits',
+          9: 'St. Petersburg Grand Prix - Grand Prix',
+          10: 'Red Bull Ring - Grand Prix',
+          11: 'Mount Panorama Circuit',
+          12: 'Circuit des 24 Heures du Mans - 24 Heures du Mans',
+        },
+        defaultMeta: {
+          1: ['Porsche 911 GT3 R (992)', 'Ferrari 296 GT3', 'BMW M4 GT3 EVO'],
+          2: ['BMW M4 GT3 EVO', 'Mercedes-AMG GT3 2020', 'Porsche 911 GT3 R (992)'],
+          3: ['McLaren 720S GT3 EVO', 'Ferrari 296 GT3', 'Porsche 911 GT3 R (992)'],
+        },
+      },
+      {
+        id: 'gt3-fixed',
+        name: 'GT3 Challenge Fixed by Fanatec',
+        shortName: 'GT3 Fixed',
+        category: 'gt3-sprint',
+        badge: 'B · 20 мин',
+        accent: 'from-sky-600/20 to-slate-900/40',
+        scheduleType: 'interval',
+        intervalHours: 2,
+        minuteOffset: 15,
+        scheduleText: 'Каждые 2 ч в :15',
+        tracks: {
+          1: 'Autodromo Nazionale Monza - Grand Prix',
+          2: 'Road America - Full Course',
+          3: 'Lime Rock Park - Grand Prix',
+          4: 'Watkins Glen International - Boot',
+          5: 'Nürburgring Grand-Prix-Strecke - Grand Prix',
+          6: 'Daytona International Speedway - Road Course',
+          7: 'Silverstone Circuit - Grand Prix',
+          8: 'Circuit de Spa-Francorchamps - Grand Prix Pits',
+          9: 'St. Petersburg Grand Prix - Grand Prix',
+          10: 'Red Bull Ring - Grand Prix',
+          11: 'Mount Panorama Circuit',
+          12: 'Circuit des 24 Heures du Mans - 24 Heures du Mans',
+        },
+        defaultMeta: {
+          1: ['Porsche 911 GT3 R (992)', 'BMW M4 GT3 EVO', 'Ferrari 296 GT3'],
+          2: ['BMW M4 GT3 EVO', 'Porsche 911 GT3 R (992)', 'Mercedes-AMG GT3 2020'],
+          3: ['Porsche 911 GT3 R (992)', 'Ferrari 296 GT3', 'McLaren 720S GT3 EVO'],
+        },
+      },
+      {
+        id: 'gt-endurance-3h',
+        name: 'GT Endurance Series by Simucube',
+        shortName: 'GT Endo 3h',
+        category: 'endura',
+        badge: 'Team · 3 ч',
+        accent: 'from-amber-600/20 to-stone-950/40',
+        scheduleType: 'slots',
+        slotsUtc: [
+          { day: 'Sat', hour: 9, minute: 0 },
+          { day: 'Sat', hour: 19, minute: 0 },
+          { day: 'Sun', hour: 17, minute: 0 },
+        ],
+        scheduleText: 'Сб · Вс',
+        tracks: {
+          1: 'Autodromo Nazionale Monza - Grand Prix',
+          2: 'Road America - Full Course',
+          3: 'Circuit Paul Ricard - Grand Prix',
+          4: 'Watkins Glen International - Boot',
+          5: 'Nürburgring Grand-Prix-Strecke - Grand Prix',
+          6: 'Daytona International Speedway - Road Course',
+          7: 'Silverstone Circuit - Grand Prix',
+          8: 'Circuit de Spa-Francorchamps - Grand Prix Pits',
+          9: 'St. Petersburg Grand Prix - Grand Prix',
+          10: 'Red Bull Ring - Grand Prix',
+          11: 'Mount Panorama Circuit',
+          12: 'Circuit des 24 Heures du Mans - 24 Heures du Mans',
+        },
+        defaultMeta: {
+          1: ['Ferrari 296 GT3', 'Porsche 911 GT3 R (992)', 'BMW M4 GT3 EVO'],
+          2: ['BMW M4 GT3 EVO', 'Mercedes-AMG GT3 2020', 'McLaren 720S GT3 EVO'],
+        },
+      },
+      {
+        id: 'gt3-eu',
+        name: 'GT3 Regional Tour - Europe',
+        shortName: 'GT3 Europe',
+        category: 'gt3-regional',
+        badge: 'B · 20 мин',
+        accent: 'from-indigo-600/20 to-slate-900/40',
+        scheduleType: 'interval',
+        intervalHours: 1,
+        minuteOffset: 45,
+        scheduleText: 'Каждый час в :45',
+        tracks: {
+          1: 'Brands Hatch Circuit - Grand Prix',
+          2: 'Autodromo Nazionale Monza - Grand Prix',
+          3: 'Hockenheimring Baden-Württemberg - Grand Prix',
+          4: 'Circuit de Spa-Francorchamps - Grand Prix Pits',
+          5: 'Autodromo Internazionale Enzo e Dino Ferrari - Grand Prix',
+          6: 'Circuit Paul Ricard - Grand Prix',
+          7: 'Red Bull Ring - Grand Prix',
+          8: 'Nürburgring Grand-Prix-Strecke - Grand Prix',
+          9: 'Circuit Zolder - Grand Prix',
+          10: 'Oulton Park Circuit - International',
+          11: 'Misano World Circuit Marco Simoncelli - Grand Prix',
+          12: 'Silverstone Circuit - Grand Prix',
+        },
+        defaultMeta: {
+          1: ['Porsche 911 GT3 R (992)', 'Ferrari 296 GT3', 'McLaren 720S GT3 EVO'],
+          2: ['Porsche 911 GT3 R (992)', 'Ferrari 296 GT3', 'BMW M4 GT3 EVO'],
+        },
+      },
+      {
+        id: 'gt3-am',
+        name: 'GT3 Regional Tour - Americas',
+        shortName: 'GT3 Americas',
+        category: 'gt3-regional',
+        badge: 'B · 20 мин',
+        accent: 'from-rose-600/20 to-slate-900/40',
+        scheduleType: 'interval',
+        intervalHours: 1,
+        minuteOffset: 45,
+        scheduleText: 'Каждый час в :45',
+        tracks: {
+          1: 'Virginia International Raceway - Full Course',
+          2: 'Road America - Full Course',
+          3: 'Long Beach Street Circuit',
+          4: 'Mid-Ohio Sports Car Course - Full Course',
+          5: 'St. Petersburg Grand Prix - Grand Prix',
+          6: 'Daytona International Speedway - Road Course',
+          7: 'Road America - Full Course',
+          8: 'Watkins Glen International - Boot',
+          9: 'Sonoma Raceway - Cup Long',
+          10: 'WeatherTech Raceway at Laguna Seca - 2026',
+          11: 'Circuit of the Americas - Grand Prix',
+          12: 'Canadian Tire Motorsports Park',
+        },
+        defaultMeta: {
+          1: ['BMW M4 GT3 EVO', 'Porsche 911 GT3 R (992)', 'Ferrari 296 GT3'],
+          2: ['BMW M4 GT3 EVO', 'Mercedes-AMG GT3 2020', 'Porsche 911 GT3 R (992)'],
+        },
+      },
+      {
+        id: 'gt3-ap',
+        name: 'GT3 Regional Tour - Asia Pacific',
+        shortName: 'GT3 Asia Pacific',
+        category: 'gt3-regional',
+        badge: 'B · 20 мин',
+        accent: 'from-emerald-600/20 to-slate-900/40',
+        scheduleType: 'interval',
+        intervalHours: 1,
+        minuteOffset: 45,
+        scheduleText: 'Каждый час в :45',
+        tracks: {
+          1: 'Okayama International Circuit - Full Course',
+          2: 'Suzuka International Racing Course - Grand Prix',
+          3: 'Fuji International Speedway - Grand Prix',
+          4: 'Oran Park Raceway - Grand Prix',
+          5: 'Mobility Resort Motegi - Grand Prix',
+          6: 'Adelaide Street Circuit',
+          7: 'Tsukuba Circuit - 2000 Full',
+          8: 'Phillip Island Circuit',
+          9: 'Winton Motor Raceway - National Circuit',
+          10: 'Sandown International Motor Raceway',
+          11: 'Mount Panorama Circuit',
+          12: 'Shell V-Power Motorsport Park at The Bend - GT Circuit',
+        },
+        defaultMeta: {
+          1: ['Ferrari 296 GT3', 'Porsche 911 GT3 R (992)', 'McLaren 720S GT3 EVO'],
+          2: ['McLaren 720S GT3 EVO', 'Ferrari 296 GT3', 'Porsche 911 GT3 R (992)'],
+        },
+      },
+      {
+        id: 'imsa-open',
+        name: 'IMSA iRacing Series',
+        shortName: 'IMSA Open',
+        category: 'endurance-imsa',
+        badge: 'A · 45 мин',
+        accent: 'from-red-600/20 to-slate-900/40',
+        scheduleType: 'interval',
+        intervalHours: 2,
+        minuteOffset: 45,
+        scheduleText: 'Каждые 2 ч в :45',
+        tracks: {
+          1: 'Watkins Glen International - Classic Boot',
+          2: 'Circuit Paul Ricard - Grand Prix',
+          3: 'Mobility Resort Motegi - Grand Prix',
+          4: 'Canadian Tire Motorsports Park',
+          5: 'MotorLand Aragón - Outer',
+          6: 'Daytona International Speedway - Road Course',
+          7: 'Hockenheimring Baden-Württemberg - Grand Prix',
+          8: 'Autodromo Internazionale Enzo e Dino Ferrari - Grand Prix',
+          9: 'Autodromo Internazionale del Mugello - Grand Prix',
+          10: 'Autódromo José Carlos Pace - Grand Prix',
+          11: 'Road America - Full Course',
+          12: 'Circuit de Spa-Francorchamps - Grand Prix Pits',
+        },
+        defaultMeta: {
+          1: ['Porsche 911 GT3 R (992)', 'BMW M4 GT3 EVO', 'Ferrari 296 GT3'],
+          2: ['McLaren 720S GT3 EVO', 'Ferrari 296 GT3', 'Porsche 911 GT3 R (992)'],
+        },
+      },
+      {
+        id: 'imsa-fixed',
+        name: 'IMSA iRacing Series Fixed',
+        shortName: 'IMSA Fixed',
+        category: 'endurance-imsa',
+        badge: 'A · 35 мин',
+        accent: 'from-orange-600/20 to-slate-900/40',
+        scheduleType: 'interval',
+        intervalHours: 2,
+        minuteOffset: 45,
+        scheduleText: 'Каждые 2 ч в :45',
+        tracks: {
+          1: 'Watkins Glen International - Classic Boot',
+          2: 'Circuit Paul Ricard - Grand Prix',
+          3: 'Mobility Resort Motegi - Grand Prix',
+          4: 'Canadian Tire Motorsports Park',
+          5: 'MotorLand Aragón - Outer',
+          6: 'Daytona International Speedway - Road Course',
+          7: 'Hockenheimring Baden-Württemberg - Grand Prix',
+          8: 'Autodromo Internazionale Enzo e Dino Ferrari - Grand Prix',
+          9: 'Autodromo Internazionale del Mugello - Grand Prix',
+          10: 'Autódromo José Carlos Pace - Grand Prix',
+          11: 'Road America - Full Course',
+          12: 'Circuit de Spa-Francorchamps - Grand Prix Pits',
+        },
+        defaultMeta: {
+          1: ['BMW M4 GT3 EVO', 'Porsche 911 GT3 R (992)', 'Mercedes-AMG GT3 2020'],
+          2: ['Ferrari 296 GT3', 'McLaren 720S GT3 EVO', 'Porsche 911 GT3 R (992)'],
+        },
+      },
+      {
+        id: 'imsa-endurance',
+        name: 'IMSA Endurance Series',
+        shortName: 'IMSA Endo',
+        category: 'endura',
+        badge: 'Team · 2ч 40м',
+        accent: 'from-purple-600/20 to-slate-900/40',
+        scheduleType: 'slots',
+        biweekly: true,
+        slotsUtc: [
+          { day: 'Sat', hour: 2, minute: 0 },
+          { day: 'Sat', hour: 7, minute: 0 },
+          { day: 'Sat', hour: 18, minute: 0 },
+          { day: 'Sun', hour: 14, minute: 0 },
+        ],
+        scheduleText: 'Раз в 2 нед.',
+        tracks: {
+          1: 'Watkins Glen International - Classic Boot',
+          2: 'Mobility Resort Motegi - Grand Prix',
+          3: 'Daytona International Speedway - Road Course',
+          4: 'Hockenheimring Baden-Württemberg - Grand Prix',
+          5: 'Autodromo Internazionale del Mugello - Grand Prix',
+          6: 'Road America - Full Course',
+        },
+        defaultMeta: {
+          1: ['Porsche 911 GT3 R (992)', 'BMW M4 GT3 EVO', 'Ferrari 296 GT3'],
+          2: ['Ferrari 296 GT3', 'Porsche 911 GT3 R (992)', 'McLaren 720S GT3 EVO'],
+        },
+      },
+      {
+        id: 'global-endurance',
+        name: 'Global Endurance Tour',
+        shortName: 'GET 6h',
+        category: 'endura',
+        badge: 'Team · 6 ч',
+        accent: 'from-teal-600/20 to-slate-900/40',
+        scheduleType: 'slots',
+        biweekly: true,
+        slotsUtc: [
+          { day: 'Sat', hour: 7, minute: 0 },
+          { day: 'Sat', hour: 18, minute: 0 },
+          { day: 'Sun', hour: 14, minute: 0 },
+        ],
+        scheduleText: 'Раз в 2 нед.',
+        tracks: {
+          1: 'Circuit Paul Ricard - Grand Prix',
+          2: 'Canadian Tire Motorsports Park',
+          3: 'MotorLand Aragón - Outer',
+          4: 'Autodromo Internazionale Enzo e Dino Ferrari - Grand Prix',
+          5: 'Autódromo José Carlos Pace - Grand Prix',
+          6: 'Circuit de Spa-Francorchamps - Grand Prix Pits',
+        },
+        defaultMeta: {
+          1: ['McLaren 720S GT3 EVO', 'Porsche 911 GT3 R (992)', 'BMW M4 GT3 EVO'],
+          2: ['BMW M4 GT3 EVO', 'Porsche 911 GT3 R (992)', 'Ferrari 296 GT3'],
+        },
+      },
+    ];
+
+    const STORAGE_KEYS = {
+      ENABLED_SERIES: 'ir2027s1_enabled_series_v5',
+      CUSTOM_META: 'ir2027s1_custom_meta_v5',
+      API_META_CACHE: 'ir2027s1_api_meta_cache_v1',
+    };
+
+    const state = {
+      enabledSeriesIds: SERIES_DATA.map((s) => s.id),
+      baseWeek: 1,
+      category: 'all',
+      customMeta: {},
+      apiMeta: {},
+      editingMetaTarget: null,
+    };
+
+    function detectCurrentSeasonWeek() {
+      const now = new Date();
+      let detected = 1;
+      for (let i = 0; i < SEASON_WEEKS.length; i++) {
+        const start = new Date(SEASON_WEEKS[i].startDate + 'T00:00:00Z');
+        if (now >= start) {
+          detected = SEASON_WEEKS[i].week;
+        }
+      }
+      return detected;
+    }
+
+    function applyMetaPayload(payload) {
+      if (!payload || typeof payload !== 'object') return false;
+      const seriesBlock = payload.series && typeof payload.series === 'object' ? payload.series : payload;
+      const parsed = {};
+      Object.keys(seriesBlock).forEach((sid) => {
+        const entry = seriesBlock[sid];
+        if (entry && Array.isArray(entry.top_3) && entry.top_3.length > 0) {
+          parsed[sid] = entry.top_3.slice(0, 3);
+        } else if (Array.isArray(entry) && entry.length > 0) {
+          parsed[sid] = entry.slice(0, 3);
+        }
+      });
+      if (Object.keys(parsed).length === 0) return false;
+      state.apiMeta = parsed;
+      try {
+        localStorage.setItem(STORAGE_KEYS.API_META_CACHE, JSON.stringify(parsed));
+      } catch (e) {}
+      updateMetaSyncIndicator(true);
+      return true;
+    }
+
+    function updateMetaSyncIndicator(ok) {
+      const dot = document.getElementById('metaSyncDot');
+      if (!dot) return;
+      dot.className = ok
+        ? 'h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]'
+        : 'h-1.5 w-1.5 rounded-full bg-slate-500';
+    }
+
+    async function tryAutoLoadMetaJson() {
+      try {
+        const resp = await fetch('./meta.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (applyMetaPayload(data)) {
+          renderSeriesFeed();
+        }
+      } catch (err) {
+        // При открытии через file:// браузер может блокировать fetch — остаётся ручная кнопка meta.json или кэш
+      }
+    }
+
+    function loadSavedState() {
+      try {
+        const savedIds = localStorage.getItem(STORAGE_KEYS.ENABLED_SERIES);
+        if (savedIds) {
+          const parsed = JSON.parse(savedIds);
+          if (Array.isArray(parsed)) {
+            state.enabledSeriesIds = parsed.filter((id) => SERIES_DATA.some((s) => s.id === id));
+          }
+        }
+        const savedMeta = localStorage.getItem(STORAGE_KEYS.CUSTOM_META);
+        if (savedMeta) {
+          const parsedMeta = JSON.parse(savedMeta);
+          if (parsedMeta && typeof parsedMeta === 'object') {
+            state.customMeta = parsedMeta;
+          }
+        }
+        const cachedApi = localStorage.getItem(STORAGE_KEYS.API_META_CACHE);
+        if (cachedApi) {
+          const parsedApi = JSON.parse(cachedApi);
+          if (parsedApi && typeof parsedApi === 'object' && Object.keys(parsedApi).length > 0) {
+            state.apiMeta = parsedApi;
+            updateMetaSyncIndicator(true);
+          }
+        }
+      } catch (err) {
+        console.warn('Storage read error:', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.ENABLED_SERIES, JSON.stringify(state.enabledSeriesIds));
+        localStorage.setItem(STORAGE_KEYS.CUSTOM_META, JSON.stringify(state.customMeta));
+      } catch (err) {
+        console.warn('Storage write error:', err);
+      }
+    }
+
+    function getDeviceOffsetHours() {
+      return -new Date().getTimezoneOffset() / 60;
+    }
+
+    function convertUtcHour(utcHour) {
+      const offset = getDeviceOffsetHours();
+      return (((utcHour + offset) % 24) + 24) % 24;
+    }
+
+    function getNextStartInfo(series) {
+      const now = new Date();
+      if (series.scheduleType === 'interval') {
+        const candidate = new Date(now);
+        candidate.setSeconds(0, 0);
+        candidate.setMinutes(series.minuteOffset);
+        if (candidate <= now) candidate.setHours(candidate.getHours() + 1);
+        if (series.intervalHours === 2) {
+          while (candidate.getUTCHours() % 2 !== 0) candidate.setHours(candidate.getHours() + 1);
+        }
+        const diffMs = candidate - now;
+        const diffMins = Math.max(1, Math.round(diffMs / 60000));
+        const timeStr = candidate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        let countdownStr = '';
+        if (diffMins < 60) {
+          countdownStr = 'через ' + diffMins + ' мин';
+        } else {
+          const h = Math.floor(diffMins / 60);
+          const m = diffMins % 60;
+          countdownStr = m > 0 ? 'через ' + h + ' ч ' + m + ' м' : 'через ' + h + ' ч';
+        }
+        return { scheduleLabel: series.scheduleText, nextLabel: timeStr + ' (' + countdownStr + ')' };
+      }
+
+      if (series.scheduleType === 'slots' && Array.isArray(series.slotsUtc)) {
+        const dayRu = { Sat: 'Сб', Sun: 'Вс' };
+        const formatted = series.slotsUtc.map((slot) => {
+          const h = String(Math.floor(convertUtcHour(slot.hour))).padStart(2, '0');
+          const m = String(slot.minute).padStart(2, '0');
+          return (dayRu[slot.day] || slot.day) + ' ' + h + ':' + m;
+        });
+        return { scheduleLabel: series.biweekly ? 'Раз в 2 нед.' : 'Уикенд', nextLabel: formatted.join(' · ') };
+      }
+
+      return { scheduleLabel: series.scheduleText, nextLabel: '' };
+    }
+
+    function getTrackForSeasonWeek(series, seasonWeek) {
+      if (seasonWeek < 1 || seasonWeek > 12) return null;
+      if (series.biweekly) {
+        if (seasonWeek % 2 === 0) {
+          return { track: 'Пауза между этапами', isOffWeek: true };
+        }
+        const roundIndex = Math.ceil(seasonWeek / 2);
+        return { track: series.tracks[roundIndex] || 'Трасса уточняется', roundIndex, isOffWeek: false };
+      }
+      return { track: series.tracks[seasonWeek] || 'Трасса уточняется', roundIndex: seasonWeek, isOffWeek: false };
+    }
+
+    function getMetaCars(series, seasonWeek) {
+      const key = series.id + '_w' + seasonWeek;
+      if (state.customMeta[key] && Array.isArray(state.customMeta[key]) && state.customMeta[key].length === 3) {
+        return state.customMeta[key];
+      }
+      if (state.apiMeta[series.id] && Array.isArray(state.apiMeta[series.id]) && state.apiMeta[series.id].length > 0) {
+        return state.apiMeta[series.id];
+      }
+      const lookupWeek = series.biweekly ? Math.ceil(seasonWeek / 2) : seasonWeek;
+      if (series.defaultMeta && series.defaultMeta[lookupWeek]) {
+        return series.defaultMeta[lookupWeek];
+      }
+      return ['Porsche 911 GT3 R (992)', 'BMW M4 GT3 EVO', 'Ferrari 296 GT3'];
+    }
+
+    function shortenCarName(car) {
+      return car
+        .replace('Porsche 911 GT3 R (992)', 'Porsche 992')
+        .replace('Ferrari 296 GT3', 'Ferrari 296')
+        .replace('BMW M4 GT3 EVO', 'BMW M4 EVO')
+        .replace('Mercedes-AMG GT3 2020', 'Mercedes AMG')
+        .replace('McLaren 720S GT3 EVO', 'McLaren 720S')
+        .replace('Aston Martin Vantage GT3 EVO', 'Aston Vantage')
+        .replace('Lamborghini Temerario GT3', 'Lambo GT3')
+        .replace('Chevrolet Corvette Z06 GT3.R', 'Corvette Z06')
+        .replace('Ford Mustang GT3', 'Mustang GT3');
+    }
+
+    function getTrackMeta(trackName) {
+      const found = TRACK_PROFILES[trackName];
+      if (found) return found;
+      return {
+        country: '🏁',
+        short: trackName.split(' - ')[0],
+        path: 'M 22 54 L 86 54 C 98 54, 98 30, 84 26 L 34 26 C 18 26, 18 54, 22 54 Z',
+        sf: { x1: 54, y1: 50, x2: 54, y2: 58 }
+      };
+    }
+
+    function renderTrackSvg(trackName, sizeClass) {
+      const boxSize = sizeClass || 'h-16 w-24';
+      const profile = getTrackMeta(trackName);
+      const sf = profile.sf || { x1: 50, y1: 50, x2: 50, y2: 58 };
+      return (
+        '<div class="flex ' + boxSize + ' shrink-0 items-center justify-center rounded-xl border border-blue-400/15 bg-slate-950/70 p-1">' +
+          '<svg viewBox="0 0 120 80" class="h-full w-full track-svg-glow" fill="none" aria-hidden="true">' +
+            '<path d="' + profile.path + '" stroke="rgba(59, 130, 246, 0.24)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" />' +
+            '<path d="' + profile.path + '" stroke="#93c5fd" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />' +
+            '<line x1="' + sf.x1 + '" y1="' + sf.y1 + '" x2="' + sf.x2 + '" y2="' + sf.y2 + '" stroke="#fbbf24" stroke-width="2.6" stroke-linecap="round" />' +
+          '</svg>' +
+        '</div>'
+      );
+    }
+
+    function formatWeekDate(seasonWeek) {
+      const item = SEASON_WEEKS.find((w) => w.week === seasonWeek);
+      if (!item) return '';
+      const dateObj = new Date(item.startDate + 'T00:00:00Z');
+      return dateObj.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+    }
+
+    function renderHeader() {
+      const badgeEl = document.getElementById('activeSeriesCountBadge');
+      if (badgeEl) badgeEl.textContent = String(state.enabledSeriesIds.length);
+    }
+
+    function renderWeekSelect() {
+      const selectEl = document.getElementById('customWeekSelect');
+      selectEl.innerHTML = SEASON_WEEKS.map((w) => {
+        const nextNum = w.week < 12 ? 'W' + (w.week + 1) : 'Финал';
+        const selectedAttr = state.baseWeek === w.week ? ' selected' : '';
+        return '<option value="' + w.week + '"' + selectedAttr + '>W' + w.week + ' (' + formatWeekDate(w.week) + ') → ' + nextNum + '</option>';
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderSeriesFeed() {
+      const feedEl = document.getElementById('seriesFeed');
+      const currentW = state.baseWeek;
+      const nextW = currentW < 12 ? currentW + 1 : null;
+
+      const filteredSeries = SERIES_DATA.filter((series) => {
+        if (!state.enabledSeriesIds.includes(series.id)) return false;
+        if (state.category === 'all') return true;
+        return series.category === state.category;
+      });
+
+      if (filteredSeries.length === 0) {
+        feedEl.innerHTML =
+          '<div class="rounded-2xl border border-dashed border-slate-800 bg-surface-900/60 p-6 text-center">' +
+            '<p class="text-sm font-semibold text-slate-200">Нет выбранных серий</p>' +
+            '<button type="button" onclick="openSeriesModal()" class="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-blue-500 active:scale-95">Выбрать серии</button>' +
+          '</div>';
+        return;
+      }
+
+      feedEl.innerHTML = filteredSeries
+        .map((series) => {
+          const currInfo = getTrackForSeasonWeek(series, currentW);
+          const nextInfo = nextW ? getTrackForSeasonWeek(series, nextW) : null;
+          const startInfo = getNextStartInfo(series);
+          const currTrackMeta = getTrackMeta(currInfo.track);
+          const nextTrackMeta = nextInfo && !nextInfo.isOffWeek ? getTrackMeta(nextInfo.track) : null;
+          const metaCars = getMetaCars(series, currentW);
+
+          const metaChipsHtml = currInfo.isOffWeek
+            ? ''
+            : '<div class="mt-2.5 flex items-center justify-between gap-1.5">' +
+                '<div class="flex flex-wrap items-center gap-1.5">' +
+                  metaCars
+                    .map((car, idx) => {
+                      const style =
+                        idx === 0
+                          ? 'border-amber-400/40 bg-amber-400/15 text-amber-200 font-semibold'
+                          : 'border-slate-700/80 bg-surface-950/70 text-slate-300';
+                      return (
+                        '<span class="inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] ' + style + '">' +
+                          '<span class="text-[10px] opacity-70">#' + (idx + 1) + '</span>' +
+                          '<span>' + escapeHtml(shortenCarName(car)) + '</span>' +
+                        '</span>'
+                      );
+                    })
+                    .join('') +
+                '</div>' +
+                '<button type="button" onclick="event.stopPropagation(); openMetaModal(\'' + series.id + '\', ' + currentW + ')" class="shrink-0 rounded-lg border border-slate-700/80 bg-surface-850 p-1.5 text-slate-400 transition hover:text-white active:scale-95" aria-label="Изменить мету">' +
+                  '<svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">' +
+                    '<path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />' +
+                  '</svg>' +
+                '</button>' +
+              '</div>';
+
+          let nextRowHtml = '';
+          if (nextInfo) {
+            if (nextInfo.isOffWeek) {
+              nextRowHtml =
+                '<div class="mt-2.5 flex items-center justify-between gap-2 border-t border-slate-800/80 pt-2 text-xs text-slate-400">' +
+                  '<span class="font-semibold text-slate-500">W' + nextW + '</span>' +
+                  '<span class="truncate italic">Пауза</span>' +
+                '</div>';
+            } else {
+              nextRowHtml =
+                '<div class="mt-2.5 flex items-center justify-between gap-2 border-t border-slate-800/80 pt-2 text-xs">' +
+                  '<span class="shrink-0 font-bold text-blue-400">W' + nextW + ' · ' + formatWeekDate(nextW) + '</span>' +
+                  '<span class="truncate font-semibold text-slate-200">' + nextTrackMeta.country + ' ' + escapeHtml(nextTrackMeta.short) + '</span>' +
+                '</div>';
+            }
+          }
+
+          return (
+            '<article onclick="openSeasonScheduleModal(\'' + series.id + '\')" role="button" tabindex="0" class="cursor-pointer overflow-hidden rounded-2xl border border-slate-800 bg-surface-900 shadow-sm transition hover:border-slate-700 active:scale-[0.99]">' +
+              '<div class="bg-gradient-to-br ' + series.accent + ' p-3.5">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<div class="flex min-w-0 items-center gap-2">' +
+                    '<h2 class="truncate text-sm font-extrabold text-white">' + escapeHtml(series.shortName) + '</h2>' +
+                    '<span class="shrink-0 rounded-md border border-white/10 bg-black/30 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">' + escapeHtml(series.badge) + '</span>' +
+                  '</div>' +
+                  '<div class="flex shrink-0 items-center gap-1 text-[11px] font-semibold text-slate-300">' +
+                    '<span>Сезон</span>' +
+                    '<svg class="h-3.5 w-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">' +
+                      '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />' +
+                    '</svg>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="mt-1.5 flex items-center justify-between gap-2 text-[11px]">' +
+                  '<span class="text-slate-300">' + escapeHtml(startInfo.scheduleLabel) + '</span>' +
+                  '<span class="font-semibold text-emerald-300">' + escapeHtml(startInfo.nextLabel) + '</span>' +
+                '</div>' +
+                '<div class="mt-3 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-surface-950/75 px-3 py-2.5">' +
+                  '<div class="min-w-0 flex-1">' +
+                    '<div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-400">' +
+                      '<span>W' + currentW + '</span><span>·</span><span>' + formatWeekDate(currentW) + '</span>' +
+                    '</div>' +
+                    '<div class="mt-0.5 flex items-center gap-1.5">' +
+                      '<span class="text-base leading-none">' + (currInfo.isOffWeek ? '⏸️' : currTrackMeta.country) + '</span>' +
+                      '<p class="truncate text-sm font-bold text-white">' + (currInfo.isOffWeek ? 'Пауза' : escapeHtml(currTrackMeta.short)) + '</p>' +
+                    '</div>' +
+                    '<p class="mt-0.5 truncate text-[11px] text-slate-400">' + escapeHtml(currInfo.track) + '</p>' +
+                  '</div>' +
+                  (currInfo.isOffWeek ? '' : renderTrackSvg(currInfo.track, 'h-16 w-24')) +
+                '</div>' +
+                metaChipsHtml +
+                nextRowHtml +
+              '</div>' +
+            '</article>'
+          );
+        })
+        .join('');
+    }
+
+    function openSeasonScheduleModal(seriesId) {
+      const series = SERIES_DATA.find((s) => s.id === seriesId);
+      if (!series) return;
+
+      document.getElementById('seasonScheduleBadge').textContent = series.badge;
+      document.getElementById('seasonScheduleTiming').textContent = series.scheduleText;
+      document.getElementById('seasonScheduleTitle').textContent = series.name;
+
+      const currentW = state.baseWeek;
+      const nextW = currentW < 12 ? currentW + 1 : null;
+      const listEl = document.getElementById('seasonScheduleList');
+
+      listEl.innerHTML = SEASON_WEEKS.map((w) => {
+        const info = getTrackForSeasonWeek(series, w.week);
+        const isCurrent = w.week === currentW;
+        const isNext = w.week === nextW;
+        const isFutureWeek = w.week > currentW;
+        const trackMeta = !info.isOffWeek ? getTrackMeta(info.track) : null;
+        const metaCars = !info.isOffWeek && !isFutureWeek ? getMetaCars(series, w.week) : [];
+
+        const borderClass = isCurrent
+          ? 'border-blue-500/60 bg-blue-500/10'
+          : isNext
+            ? 'border-emerald-500/40 bg-emerald-500/5'
+            : 'border-slate-800 bg-surface-850/70';
+
+        const statusBadge = isCurrent
+          ? '<span class="rounded bg-blue-500 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-white">Сейчас</span>'
+          : isNext
+            ? '<span class="rounded border border-emerald-500/30 bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-300">Далее</span>'
+            : '';
+
+        const metaChipsSeasonHtml =
+          metaCars.length > 0
+            ? '<div class="mt-1.5 flex flex-wrap gap-1">' +
+                metaCars.map((c, i) =>
+                  '<span class="rounded bg-surface-950/80 px-1.5 py-0.5 text-[10px] ' +
+                  (i === 0 ? 'font-semibold text-amber-300' : 'text-slate-400') + '">' +
+                    escapeHtml(shortenCarName(c)) +
+                  '</span>'
+                ).join('') +
+              '</div>'
+            : '';
+
+        const bodyHtml = info.isOffWeek
+          ? '<p class="mt-1 text-xs italic text-slate-500">Пауза между этапами</p>'
+          : '<div class="mt-1 flex items-center gap-1.5">' +
+              '<span class="text-sm leading-none">' + trackMeta.country + '</span>' +
+              '<p class="truncate text-sm font-bold text-white">' + escapeHtml(trackMeta.short) + '</p>' +
+            '</div>' +
+            '<p class="truncate text-[11px] text-slate-400">' + escapeHtml(info.track) + '</p>' +
+            metaChipsSeasonHtml;
+
+        return (
+          '<div class="flex items-center justify-between gap-3 rounded-2xl border p-3 ' + borderClass + '">' +
+            '<div class="min-w-0 flex-1">' +
+              '<div class="flex items-center gap-2">' +
+                '<span class="text-xs font-extrabold text-slate-300">W' + w.week + '</span>' +
+                '<span class="text-[11px] text-slate-400">' + formatWeekDate(w.week) + '</span>' +
+                statusBadge +
+              '</div>' +
+              bodyHtml +
+            '</div>' +
+            (info.isOffWeek ? '' : renderTrackSvg(info.track, 'h-14 w-20')) +
+          '</div>'
+        );
+      }).join('');
+
+      const modal = document.getElementById('seasonScheduleModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSeasonScheduleModal() {
+      const modal = document.getElementById('seasonScheduleModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openSeriesModal() {
+      const listEl = document.getElementById('seriesCheckboxList');
+      listEl.innerHTML = SERIES_DATA.map((series) => {
+        const checked = state.enabledSeriesIds.includes(series.id) ? ' checked' : '';
+        return (
+          '<label class="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-surface-850/80 p-3 transition hover:border-slate-700">' +
+            '<div class="min-w-0">' +
+              '<div class="truncate text-sm font-semibold text-white">' + escapeHtml(series.name) + '</div>' +
+              '<div class="mt-0.5 text-[11px] text-slate-400">' + escapeHtml(series.badge) + ' · ' + escapeHtml(series.scheduleText) + '</div>' +
+            '</div>' +
+            '<input type="checkbox" data-series-id="' + series.id + '"' + checked + ' class="h-5 w-5 shrink-0 rounded-lg border-slate-600 bg-surface-900 text-blue-600 focus:ring-blue-500" />' +
+          '</label>'
+        );
+      }).join('');
+
+      const modal = document.getElementById('seriesModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSeriesModal() {
+      const modal = document.getElementById('seriesModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openMetaModal(seriesId, seasonWeek) {
+      const series = SERIES_DATA.find((s) => s.id === seriesId);
+      if (!series) return;
+
+      state.editingMetaTarget = { seriesId, seasonWeek };
+      const cars = getMetaCars(series, seasonWeek);
+      const trackInfo = getTrackForSeasonWeek(series, seasonWeek);
+
+      document.getElementById('metaModalTitle').textContent = series.shortName + ' · W' + seasonWeek;
+      document.getElementById('metaModalSubtitle').textContent = trackInfo ? trackInfo.track : '';
+      document.getElementById('metaCar1Input').value = cars[0] || '';
+      document.getElementById('metaCar2Input').value = cars[1] || '';
+      document.getElementById('metaCar3Input').value = cars[2] || '';
+
+      const modal = document.getElementById('metaModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMetaModal() {
+      state.editingMetaTarget = null;
+      const modal = document.getElementById('metaModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function bindEvents() {
+      document.getElementById('loadMetaFileBtn').addEventListener('click', () => {
+        document.getElementById('metaFileInput').click();
+      });
+
+      document.getElementById('metaFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            if (applyMetaPayload(parsed)) {
+              renderSeriesFeed();
+            }
+          } catch (err) {
+            alert('Не удалось прочитать meta.json');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+        e.target.value = '';
+      });
+
+      document.getElementById('openSeriesModalBtn').addEventListener('click', openSeriesModal);
+      document.getElementById('closeSeriesModalBtn').addEventListener('click', closeSeriesModal);
+      document.getElementById('saveAndCloseModalBtn').addEventListener('click', () => {
+        const checkboxes = document.querySelectorAll('#seriesCheckboxList input[type="checkbox"]');
+        const selected = [];
+        checkboxes.forEach((cb) => {
+          if (cb.checked) selected.push(cb.getAttribute('data-series-id'));
+        });
+        state.enabledSeriesIds = selected;
+        saveState();
+        renderHeader();
+        renderSeriesFeed();
+        closeSeriesModal();
+      });
+
+      document.getElementById('closeSeasonScheduleBtn').addEventListener('click', closeSeasonScheduleModal);
+      document.getElementById('seasonScheduleModal').addEventListener('click', (e) => {
+        if (e.target.id === 'seasonScheduleModal') closeSeasonScheduleModal();
+      });
+
+      document.getElementById('seriesModal').addEventListener('click', (e) => {
+        if (e.target.id === 'seriesModal') closeSeriesModal();
+      });
+
+      document.getElementById('customWeekSelect').addEventListener('change', (e) => {
+        const parsed = parseInt(e.target.value, 10);
+        if (!Number.isNaN(parsed) && parsed >= 1 && parsed <= 12) {
+          state.baseWeek = parsed;
+          renderSeriesFeed();
+        }
+      });
+
+      document.querySelectorAll('.cat-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          state.category = tab.getAttribute('data-category');
+          document.querySelectorAll('.cat-tab').forEach((t) => {
+            if (t === tab) {
+              t.className = 'cat-tab shrink-0 whitespace-nowrap rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-slate-950 transition active:scale-95';
+            } else {
+              t.className = 'cat-tab shrink-0 whitespace-nowrap rounded-xl border border-slate-800 bg-surface-900 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-surface-850 active:scale-95';
+            }
+          });
+          renderSeriesFeed();
+        });
+      });
+
+      document.getElementById('closeMetaModalBtn').addEventListener('click', closeMetaModal);
+      document.getElementById('metaEditForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!state.editingMetaTarget) return;
+        const { seriesId, seasonWeek } = state.editingMetaTarget;
+        const c1 = document.getElementById('metaCar1Input').value.trim();
+        const c2 = document.getElementById('metaCar2Input').value.trim();
+        const c3 = document.getElementById('metaCar3Input').value.trim();
+        if (!c1 || !c2 || !c3) return;
+
+        state.customMeta[seriesId + '_w' + seasonWeek] = [c1, c2, c3];
+        saveState();
+        renderSeriesFeed();
+        closeMetaModal();
+      });
+
+      document.getElementById('resetMetaDefaultBtn').addEventListener('click', () => {
+        if (!state.editingMetaTarget) return;
+        const { seriesId, seasonWeek } = state.editingMetaTarget;
+        delete state.customMeta[seriesId + '_w' + seasonWeek];
+        saveState();
+        renderSeriesFeed();
+        closeMetaModal();
+      });
+    }
+
+    (function init() {
+      loadSavedState();
+      state.baseWeek = detectCurrentSeasonWeek();
+      renderWeekSelect();
+      renderHeader();
+      renderSeriesFeed();
+      bindEvents();
+      tryAutoLoadMetaJson();
+
+      setInterval(() => {
+        renderSeriesFeed();
+      }, 60000);
+    })();
+  </script>
+</body>
+</html>
