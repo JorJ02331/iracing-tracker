@@ -1,25 +1,28 @@
 {
+  "updated_at": "2026-12-13T10:14:55.612439+00:00",
   "series": {
     "gt3-fixed": {
       "season_name": "13th Week - GT3 Challenge Fixed - 2026 Season 4",
-      "subsession_id": "90727600",
-      "strength_of_field": 2738.0,
+      "subsession_id": "90727927",
+      "strength_of_field": 2838.0,
       "top_3": [
-        "Audi",
         "Corvette",
-        "Porsche"
+        "BMW M4",
+        "Lamborghini"
       ],
       "scores": {
-        "Audi": 10,
-        "Corvette": 9,
-        "Porsche": 6,
-        "McLaren": 5,
-        "Lamborghini": 5,
-        "Ferrari": 3,
-        "BMW M4": 3,
-        "Acura": 1,
-        "Mercedes": 1
-      }
+        "Corvette": 11,
+        "BMW M4": 8,
+        "Lamborghini": 7,
+        "Mercedes": 5,
+        "McLaren": 4,
+        "Ferrari": 2,
+        "Aston": 2,
+        "Porsche": 2,
+        "Audi": 2
+      },
+      "rain_chance": null,
+      "rain_slot_time": null
     }
   }
 }
