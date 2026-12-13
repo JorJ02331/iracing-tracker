@@ -571,6 +571,7 @@
       currentSeasonWeek: 1,
       baseWeek: 1,
       apiMeta: {},
+      apiWeather: {},
       metaUpdatedAt: null,
       switchModes: {
         gt3: 'open',
@@ -632,6 +633,7 @@
       if (!payload || typeof payload !== 'object') return false;
       const seriesBlock = payload.series && typeof payload.series === 'object' ? payload.series : payload;
       const parsed = {};
+      const parsedWeather = {};
       Object.keys(seriesBlock).forEach((sid) => {
         const entry = seriesBlock[sid];
         if (entry && Array.isArray(entry.top_3) && entry.top_3.length > 0) {
@@ -639,14 +641,23 @@
         } else if (Array.isArray(entry) && entry.length > 0) {
           parsed[sid] = entry.slice(0, 3);
         }
+        if (entry && typeof entry.rain_chance === 'number') {
+          parsedWeather[sid] = {
+            rainChance: entry.rain_chance,
+            slotTime: entry.rain_slot_time || null,
+          };
+        }
       });
-      if (Object.keys(parsed).length === 0) return false;
-      state.apiMeta = parsed;
+      if (Object.keys(parsed).length === 0 && Object.keys(parsedWeather).length === 0) return false;
+      if (Object.keys(parsed).length > 0) {
+        state.apiMeta = parsed;
+      }
+      state.apiWeather = parsedWeather;
       state.metaUpdatedAt = extractMetaTimestamp(payload, fallbackHeader);
       try {
         localStorage.setItem(
           STORAGE_KEYS.API_META_CACHE,
-          JSON.stringify({ series: parsed, updatedAt: state.metaUpdatedAt })
+          JSON.stringify({ series: state.apiMeta, weather: state.apiWeather, updatedAt: state.metaUpdatedAt })
         );
       } catch (e) {}
       updateMetaSyncIndicator(true);
@@ -718,6 +729,9 @@
               state.apiMeta = seriesObj;
               state.metaUpdatedAt = parsedApi.updatedAt || null;
               updateMetaSyncIndicator(true);
+            }
+            if (parsedApi.weather && typeof parsedApi.weather === 'object') {
+              state.apiWeather = parsedApi.weather;
             }
           }
         }
@@ -953,6 +967,18 @@
       return [];
     }
 
+    function renderRainBadge(seriesId) {
+      const info = state.apiWeather && state.apiWeather[seriesId];
+      if (!info || typeof info.rainChance !== 'number' || info.rainChance <= 0) {
+        return '';
+      }
+      return (
+        '<span class="inline-flex shrink-0 items-center gap-1 rounded-md border border-sky-400/35 bg-sky-500/15 px-1.5 py-0.5 text-[11px] font-bold text-sky-300">' +
+          '<span>💧</span><span>' + info.rainChance + '%</span>' +
+        '</span>'
+      );
+    }
+
     function shortenCarName(car) {
       return car
         .replace('Porsche 911 GT3 R (992)', 'Porsche 992')
@@ -1168,8 +1194,9 @@
                       '<h2 class="truncate text-sm font-extrabold text-white">' + escapeHtml(title) + '</h2>' +
                       '<span class="shrink-0 rounded-md border border-white/10 bg-black/30 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">' + escapeHtml(series.badge) + '</span>' +
                     '</div>' +
-                    '<div class="mt-1 truncate text-xs font-semibold ' + timingColorClass + '">' +
-                      escapeHtml(startInfo.timingText) +
+                    '<div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs font-semibold ' + timingColorClass + '">' +
+                      '<span class="truncate">' + escapeHtml(startInfo.timingText) + '</span>' +
+                      renderRainBadge(series.id) +
                     '</div>' +
                   '</div>' +
                   rightControlsHtml +
