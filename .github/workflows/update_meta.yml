@@ -24,8 +24,11 @@ jobs:
         run: pip install requests
 
       - name: Run fetch_meta.py
+        env:
+          IRACING_EMAIL: ${{ secrets.IRACING_EMAIL }}
+          IRACING_PASSWORD: ${{ secrets.IRACING_PASSWORD }}
         run: python fetch_meta.py
-
+        
       - name: Commit updated meta.json
         run: |
           git config user.name "github-actions[bot]"
