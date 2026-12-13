@@ -578,6 +578,9 @@
         regional: 'eu',
       },
       seasonPicks: {}, // { [week]: optionKey }
+      modalOpen: false,
+      historyGuardActive: false,
+      suppressPopstate: false,
     };
 
     function detectCurrentSeasonWeek() {
@@ -735,6 +738,27 @@
       } catch (err) {}
     }
 
+    function ensureHistoryGuard() {
+      if (!state.historyGuardActive && window.history && window.history.pushState) {
+        try {
+          window.history.pushState({ irTrackerGuard: true }, '');
+          state.historyGuardActive = true;
+        } catch (err) {}
+      }
+    }
+
+    function popHistoryGuardSilently() {
+      if (state.historyGuardActive && window.history && window.history.back) {
+        state.historyGuardActive = false;
+        state.suppressPopstate = true;
+        try {
+          window.history.back();
+        } catch (err) {
+          state.suppressPopstate = false;
+        }
+      }
+    }
+
     function selectWeekOption(week, optionKey, event) {
       if (event) {
         event.stopPropagation();
@@ -778,12 +802,23 @@
       }
     }
 
-    function toggleViewMode() {
-      state.viewMode = state.viewMode === 'week' ? 'season' : 'week';
+    function setViewMode(nextMode, fromPopstate) {
+      if (state.viewMode === nextMode) return;
+      state.viewMode = nextMode;
+      if (nextMode === 'season' && !fromPopstate) {
+        ensureHistoryGuard();
+      } else if (nextMode === 'week' && !fromPopstate && !state.modalOpen) {
+        popHistoryGuardSilently();
+      }
       syncViewModeUI();
       setTimeout(() => {
         renderMain();
-      }, 140);
+      }, 120);
+    }
+
+    function toggleViewMode() {
+      const nextMode = state.viewMode === 'week' ? 'season' : 'week';
+      setViewMode(nextMode, false);
     }
 
     function animateAndUpdateSwitch(group, nextMode, event) {
@@ -889,12 +924,26 @@
       return { track: series.tracks[seasonWeek] || 'Трасса уточняется', roundIndex: seasonWeek, isOffWeek: false };
     }
 
-    function hasImsaEnduranceOnWeek(seasonWeek, trackName) {
-      const imsaEndo = SERIES_DATA.find((s) => s.id === 'imsa-endurance');
-      if (!imsaEndo) return false;
-      const info = getTrackForSeasonWeek(imsaEndo, seasonWeek);
-      if (!info || info.isOffWeek) return false;
-      return info.track === trackName;
+    function getImsaEndoBadgeForWeek(seasonWeek, trackName) {
+      if (seasonWeek % 2 === 1) {
+        const imsaEndo = SERIES_DATA.find((s) => s.id === 'imsa-endurance');
+        if (imsaEndo) {
+          const info = getTrackForSeasonWeek(imsaEndo, seasonWeek);
+          if (info && !info.isOffWeek && info.track === trackName) {
+            return '+ Endo 2.4h';
+          }
+        }
+      } else {
+        const get6h = SERIES_DATA.find((s) => s.id === 'global-endurance');
+        if (get6h) {
+          const roundIndex = seasonWeek / 2;
+          const track6h = get6h.tracks[roundIndex];
+          if (track6h && track6h === trackName) {
+            return '+ Endo 6h';
+          }
+        }
+      }
+      return '';
     }
 
     function getMetaCars(series) {
@@ -1147,6 +1196,18 @@
         .join('');
     }
 
+    function formatMergedSeriesLabel(tags, hasGt3) {
+      if (!tags || tags.length === 0) return '';
+      if (hasGt3 && tags.length > 1) {
+        const formatted = tags.map((t, i) => {
+          if (i === 0) return t;
+          return t.replace(/^GT3\s*·\s*/i, 'Reg ');
+        });
+        return formatted.join(' · ');
+      }
+      return tags.join(', ');
+    }
+
     function getWeekTrackOptions(week) {
       const candidates = [
         SERIES_DATA.find((s) => s.id === 'gt3-sprint'),
@@ -1169,7 +1230,8 @@
           : series.groupTitle || series.shortName;
 
         const isImsa = series.category === 'endurance-imsa';
-        const hasEndo = isImsa && hasImsaEnduranceOnWeek(week, info.track);
+        const endoBadge = isImsa ? getImsaEndoBadgeForWeek(week, info.track) : '';
+        const isGt3 = series.switchGroup === 'gt3';
 
         if (!groupedByTrack.has(info.track)) {
           groupedByTrack.set(info.track, {
@@ -1178,13 +1240,15 @@
             trackMeta: profile,
             seriesList: [series],
             tags: [tag],
-            hasEndo,
+            hasGt3: isGt3,
+            endoBadge,
           });
         } else {
           const existing = groupedByTrack.get(info.track);
           if (!existing.tags.includes(tag)) existing.tags.push(tag);
           existing.seriesList.push(series);
-          if (hasEndo) existing.hasEndo = true;
+          if (isGt3) existing.hasGt3 = true;
+          if (endoBadge && !existing.endoBadge) existing.endoBadge = endoBadge;
         }
       });
 
@@ -1245,7 +1309,7 @@
         const cardsHtml = options
           .map((opt) => {
             const isSelected = activeKey === opt.key;
-            const primarySeries = opt.seriesList[0];
+            const mergedText = formatMergedSeriesLabel(opt.tags, opt.hasGt3);
 
             const selectedStyle = hasMultiple
               ? isSelected
@@ -1253,12 +1317,12 @@
                 : 'border-slate-800/90 bg-surface-950/60 opacity-80 hover:opacity-100 hover:border-slate-700'
               : 'border-white/10 bg-surface-950/75';
 
-            const clickHandler = hasMultiple
-              ? 'onclick="selectWeekOption(' + w + ', \'' + escapeHtml(opt.key).replace(/'/g, '&#39;') + '\', event)"'
-              : 'onclick="openSeasonScheduleModal(\'' + primarySeries.id + '\')"';
+            const interactiveAttrs = hasMultiple
+              ? 'onclick="selectWeekOption(' + w + ', \'' + escapeHtml(opt.key).replace(/'/g, '&#39;') + '\', event)" role="button" tabindex="0" class="flex cursor-pointer flex-col justify-between rounded-xl border p-2.5 transition active:scale-[0.98] ' + selectedStyle + '"'
+              : 'class="flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 ' + selectedStyle + '"';
 
-            const endoBadge = opt.hasEndo
-              ? '<span class="shrink-0 rounded-md border border-purple-400/40 bg-purple-500/20 px-1.5 py-0.5 text-[10px] font-bold text-purple-200">+ Endo</span>'
+            const endoBadge = opt.endoBadge
+              ? '<span class="shrink-0 rounded-md border border-purple-400/40 bg-purple-500/20 px-1.5 py-0.5 text-[10px] font-bold text-purple-200">' + escapeHtml(opt.endoBadge) + '</span>'
               : '';
 
             const checkBadge = hasMultiple && isSelected
@@ -1267,14 +1331,13 @@
 
             const seriesLine =
               '<div class="mt-2 flex flex-wrap items-center justify-between gap-1 border-t border-white/10 pt-1.5">' +
-                '<span class="truncate text-[11px] font-bold text-slate-200">' + escapeHtml(opt.tags.join(' · ')) + '</span>' +
+                '<span class="truncate text-[11px] font-bold text-slate-200">' + escapeHtml(mergedText) + '</span>' +
                 '<div class="flex items-center gap-1">' + checkBadge + endoBadge + '</div>' +
               '</div>';
 
             if (!hasMultiple) {
               return (
-                '<div ' + clickHandler + ' role="button" tabindex="0" ' +
-                  'class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-3 py-2.5 transition active:scale-[0.99] ' + selectedStyle + '">' +
+                '<div ' + interactiveAttrs + '>' +
                   '<div class="min-w-0 flex-1">' +
                     '<div class="flex items-center gap-1.5">' +
                       '<span class="text-base leading-none">' + opt.trackMeta.country + '</span>' +
@@ -1289,8 +1352,7 @@
             }
 
             return (
-              '<div ' + clickHandler + ' role="button" tabindex="0" ' +
-                'class="flex cursor-pointer flex-col justify-between rounded-xl border p-2.5 transition active:scale-[0.98] ' + selectedStyle + '">' +
+              '<div ' + interactiveAttrs + '>' +
                 '<div>' +
                   '<div class="flex h-16 w-full items-center justify-center rounded-lg border border-white/10 bg-[#0b101b] p-1">' +
                     '<img src="' + escapeHtml(opt.trackMeta.img) + '" alt="" loading="lazy" ' +
@@ -1405,15 +1467,22 @@
         );
       }).join('');
 
+      ensureHistoryGuard();
+      state.modalOpen = true;
       const modal = document.getElementById('seasonScheduleModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
 
-    function closeSeasonScheduleModal() {
+    function closeSeasonScheduleModal(fromPopstate) {
+      if (!state.modalOpen) return;
+      state.modalOpen = false;
       const modal = document.getElementById('seasonScheduleModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+      if (!fromPopstate && state.viewMode === 'week') {
+        popHistoryGuardSilently();
+      }
     }
 
     function bindEvents() {
@@ -1442,9 +1511,9 @@
         e.target.value = '';
       });
 
-      document.getElementById('closeSeasonScheduleBtn').addEventListener('click', closeSeasonScheduleModal);
+      document.getElementById('closeSeasonScheduleBtn').addEventListener('click', () => closeSeasonScheduleModal(false));
       document.getElementById('seasonScheduleModal').addEventListener('click', (e) => {
-        if (e.target.id === 'seasonScheduleModal') closeSeasonScheduleModal();
+        if (e.target.id === 'seasonScheduleModal') closeSeasonScheduleModal(false);
       });
 
       document.getElementById('customWeekSelect').addEventListener('change', (e) => {
@@ -1452,6 +1521,21 @@
         if (!Number.isNaN(parsed) && parsed >= 1 && parsed <= 12) {
           state.baseWeek = parsed;
           renderMain();
+        }
+      });
+
+      window.addEventListener('popstate', () => {
+        if (state.suppressPopstate) {
+          state.suppressPopstate = false;
+          return;
+        }
+        state.historyGuardActive = false;
+        if (state.modalOpen) {
+          closeSeasonScheduleModal(true);
+          return;
+        }
+        if (state.viewMode === 'season') {
+          setViewMode('week', true);
         }
       });
     }
