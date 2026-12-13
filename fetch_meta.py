@@ -1,10 +1,17 @@
+import hashlib
+import base64
 import json
+import os
 from collections import Counter, defaultdict
+from datetime import datetime, timezone
 from pathlib import Path
 import requests
 
 RECENT_URL = "https://iracing6-backend.herokuapp.com/api/sessionData/resultsrecent?limit=200"
 RESULT_URL_TEMPLATE = "https://iracing6-backend.herokuapp.com/api/sessionData/results/{subsession_id}"
+
+IRACING_AUTH_URL = "https://members-ng.iracing.com/auth"
+IRACING_RACE_GUIDE_URL = "https://members-ng.iracing.com/data/season/race_guide"
 
 SERIES_MAP = {
     "gt3-sprint": ["gt3 sprint"],
@@ -57,6 +64,151 @@ def fetch_json(url: str):
     resp = requests.get(url, headers=HEADERS, timeout=20)
     resp.raise_for_status()
     return resp.json()
+
+
+def encode_iracing_password(email: str, password: str) -> str:
+    # Официальный формат хэширования пароля для /auth в iRacing Data API
+    normalized_email = email.strip().lower()
+    digest = hashlib.sha256((password + normalized_email).encode("utf-8")).digest()
+    return base64.b64encode(digest).decode("utf-8")
+
+
+def login_iracing(session: requests.Session, email: str, password: str) -> bool:
+    payload = {
+        "email": email.strip(),
+        "password": encode_iracing_password(email, password),
+    }
+    try:
+        resp = session.post(IRACING_AUTH_URL, json=payload, timeout=20)
+        resp.raise_for_status()
+        data = resp.json()
+        if isinstance(data, dict) and data.get("authcode"):
+            return True
+        # В части ответов auth приходит без authcode при успехе или с authcode
+        return bool(data)
+    except Exception as exc:
+        print(f"[iRacing Auth] Не удалось войти: {exc}")
+        return False
+
+
+def fetch_iracing_data_json(session: requests.Session, endpoint_url: str):
+    resp = session.get(endpoint_url, timeout=20)
+    resp.raise_for_status()
+    payload = resp.json()
+    # iRacing /data/* часто возвращает {"link": "https://...s3..."} вместо прямого JSON
+    if isinstance(payload, dict) and isinstance(payload.get("link"), str):
+        s3_resp = requests.get(payload["link"], timeout=20)
+        s3_resp.raise_for_status()
+        return s3_resp.json()
+    return payload
+
+
+def extract_rain_from_session_obj(obj: dict) -> int | None:
+    if not isinstance(obj, dict):
+        return None
+
+    direct_keys = (
+        "chance_of_precipitation",
+        "precipitation_chance",
+        "precip_chance",
+        "rain_chance",
+    )
+    for k in direct_keys:
+        val = obj.get(k)
+        if isinstance(val, (int, float)):
+            return int(round(float(val)))
+
+    for nested_key in ("weather", "forecast", "weather_forecast", "track_weather"):
+        nested = obj.get(nested_key)
+        if isinstance(nested, dict):
+            for k in direct_keys:
+                val = nested.get(k)
+                if isinstance(val, (int, float)):
+                    return int(round(float(val)))
+        elif isinstance(nested, list) and nested:
+            first = nested[0]
+            if isinstance(first, dict):
+                for k in direct_keys:
+                    val = first.get(k)
+                    if isinstance(val, (int, float)):
+                        return int(round(float(val)))
+
+    return None
+
+
+def extract_start_time_str(obj: dict) -> str | None:
+    if not isinstance(obj, dict):
+        return None
+    for k in ("start_time", "session_start_time", "race_start_time", "launch_time"):
+        val = obj.get(k)
+        if isinstance(val, str) and val.strip():
+            return val.strip()
+    return None
+
+
+def fetch_upcoming_rain_by_series() -> dict[str, dict]:
+    email = os.environ.get("IRACING_EMAIL", "").strip()
+    password = os.environ.get("IRACING_PASSWORD", "").strip()
+    if not email or not password:
+        print("[Weather] Секреты IRACING_EMAIL / IRACING_PASSWORD не заданы — пропускаем прогноз погоды.")
+        return {}
+
+    session = requests.Session()
+    session.headers.update({"User-Agent": "iRacingTrackerBot/1.0"})
+
+    if not login_iracing(session, email, password):
+        return {}
+
+    try:
+        guide = fetch_iracing_data_json(session, IRACING_RACE_GUIDE_URL)
+    except Exception as exc:
+        print(f"[Weather] Ошибка при чтении race_guide: {exc}")
+        return {}
+
+    sessions_list = []
+    if isinstance(guide, dict):
+        for key in ("sessions", "race_guide", "seasons", "data", "results"):
+            val = guide.get(key)
+            if isinstance(val, list):
+                sessions_list = val
+                break
+    elif isinstance(guide, list):
+        sessions_list = guide
+
+    now_utc = datetime.now(timezone.utc)
+    rain_by_sid: dict[str, dict] = {}
+
+    for item in sessions_list:
+        if not isinstance(item, dict):
+            continue
+        series_title = str(
+            item.get("series_name")
+            or item.get("season_name")
+            or item.get("series_short_name")
+            or ""
+        )
+        sid = detect_series_id(series_title)
+        if not sid:
+            continue
+
+        rain_pct = extract_rain_from_session_obj(item)
+        start_str = extract_start_time_str(item)
+
+        # Берём ближайший слот (если уже записан — оставляем более ранний по времени старта)
+        existing = rain_by_sid.get(sid)
+        should_replace = existing is None
+        if not should_replace and start_str and existing.get("slot_time_raw"):
+            should_replace = start_str < existing["slot_time_raw"]
+
+        if should_replace:
+            rain_by_sid[sid] = {
+                "rain_chance": rain_pct,
+                "slot_time": start_str,
+                "slot_time_raw": start_str,
+            }
+
+    print(f"[Weather] Получен прогноз слотов для серий: {list(rain_by_sid.keys())}")
+    return rain_by_sid
 
 
 def detect_series_id(season_name: str) -> str | None:
@@ -178,6 +330,8 @@ def score_split_entries(entries: list[dict], only_gt3: bool = False) -> Counter:
 
 
 def main() -> None:
+    rain_by_sid = fetch_upcoming_rain_by_series()
+
     recent_data = fetch_json(RECENT_URL)
     items = recent_data if isinstance(recent_data, list) else recent_data.get("results") or recent_data.get("data") or []
 
@@ -216,15 +370,21 @@ def main() -> None:
         top_three = [car for car, _ in scores.most_common(3)]
         print("  Топ-3:", top_three)
 
+        rain_info = rain_by_sid.get(sid, {})
         by_series_id[sid] = {
             "season_name": season_name,
             "subsession_id": sub_id,
             "strength_of_field": sof,
             "top_3": top_three,
             "scores": dict(scores.most_common(10)),
+            "rain_chance": rain_info.get("rain_chance"),
+            "rain_slot_time": rain_info.get("slot_time"),
         }
 
-    payload = {"series": by_series_id}
+    payload = {
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "series": by_series_id,
+    }
     out_path = Path("meta.json")
     out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\nСохранено в {out_path.resolve()}")
