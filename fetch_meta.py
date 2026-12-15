@@ -1,5 +1,5 @@
-import hashlib
 import base64
+import hashlib
 import json
 import os
 from collections import Counter, defaultdict
@@ -13,33 +13,21 @@ RESULT_URL_TEMPLATE = "https://iracing6-backend.herokuapp.com/api/sessionData/re
 IRACING_AUTH_URL = "https://members-ng.iracing.com/auth"
 IRACING_RACE_GUIDE_URL = "https://members-ng.iracing.com/data/season/race_guide"
 
-SERIES_MAP = {
-    "gt3-sprint": ["gt3 sprint"],
-    "gt3-fixed": ["gt3 challenge fixed", "gt3 challenge - fixed", "gt3 fixed"],
-    "gt-endurance-3h": ["gt endurance series", "gt endurance"],
-    "gt3-eu": [
-        "gt3 regional tour - europe",
-        "gt3 regional tour by sensithaptics - europe",
-        "gt3 regional tour by sensit! - europe",
-        "gt3 europe",
-    ],
-    "gt3-am": [
-        "gt3 regional tour - americas",
-        "gt3 regional tour by sensithaptics - americas",
-        "gt3 regional tour by sensit! - americas",
-        "gt3 americas",
-    ],
-    "gt3-ap": [
-        "gt3 regional tour - asia pacific",
-        "gt3 regional tour by sensithaptics-asia pacific",
-        "gt3 regional tour by sensithaptics - asia pacific",
-        "gt3 regional tour by sensit! - asiapacific",
-        "gt3 asia pacific",
-    ],
-    "imsa-open": ["imsa iracing series"],
-    "imsa-fixed": ["imsa iracing series fixed", "imsa iracing series - fixed", "imsa fixed"],
-    "imsa-endurance": ["imsa endurance series", "imsa endurance"],
-    "global-endurance": ["global endurance tour", "global endurance"],
+HISTORY_PATH = Path("meta_history.json")
+OUT_PATH = Path("meta.json")
+MAX_STORED_SPLITS_PER_SERIES = 25
+TOP_SPLITS_TO_SCORE = 5
+
+SERIES_KEYWORDS = {
+    "gt3-fixed": [("gt3", "fixed")],
+    "gt3-sprint": [("gt3", "sprint")],
+    "gt-endurance-3h": [("gt", "endurance")],
+    "gt3-eu": [("gt3", "europe")],
+    "gt3-am": [("gt3", "americas")],
+    "gt3-ap": [("gt3", "asia")],
+    "imsa-fixed": [("imsa", "fixed")],
+    "imsa-endurance": [("imsa", "endurance")],
+    "global-endurance": [("global", "endurance")],
 }
 
 MULTICLASS_SERIES_IDS = {
@@ -83,7 +71,6 @@ def fetch_json(url: str):
 
 
 def encode_iracing_password(email: str, password: str) -> str:
-    # Официальный формат хэширования пароля для /auth в iRacing Data API
     normalized_email = email.strip().lower()
     digest = hashlib.sha256((password + normalized_email).encode("utf-8")).digest()
     return base64.b64encode(digest).decode("utf-8")
@@ -100,7 +87,6 @@ def login_iracing(session: requests.Session, email: str, password: str) -> bool:
         data = resp.json()
         if isinstance(data, dict) and data.get("authcode"):
             return True
-        # В части ответов auth приходит без authcode при успехе или с authcode
         return bool(data)
     except Exception as exc:
         print(f"[iRacing Auth] Не удалось войти: {exc}")
@@ -111,7 +97,6 @@ def fetch_iracing_data_json(session: requests.Session, endpoint_url: str):
     resp = session.get(endpoint_url, timeout=20)
     resp.raise_for_status()
     payload = resp.json()
-    # iRacing /data/* часто возвращает {"link": "https://...s3..."} вместо прямого JSON
     if isinstance(payload, dict) and isinstance(payload.get("link"), str):
         s3_resp = requests.get(payload["link"], timeout=20)
         s3_resp.raise_for_status()
@@ -191,7 +176,6 @@ def fetch_upcoming_rain_by_series() -> dict[str, dict]:
     elif isinstance(guide, list):
         sessions_list = guide
 
-    now_utc = datetime.now(timezone.utc)
     rain_by_sid: dict[str, dict] = {}
 
     for item in sessions_list:
@@ -210,7 +194,6 @@ def fetch_upcoming_rain_by_series() -> dict[str, dict]:
         rain_pct = extract_rain_from_session_obj(item)
         start_str = extract_start_time_str(item)
 
-        # Берём ближайший слот (если уже записан — оставляем более ранний по времени старта)
         existing = rain_by_sid.get(sid)
         should_replace = existing is None
         if not should_replace and start_str and existing.get("slot_time_raw"):
@@ -228,23 +211,28 @@ def fetch_upcoming_rain_by_series() -> dict[str, dict]:
 
 
 def detect_series_id(season_name: str) -> str | None:
-    low = (season_name or "").lower()
+    low = " ".join((season_name or "").lower().split())
+    if not low:
+        return None
+
+    if "imsa" in low and "endurance" not in low:
+        return "imsa-fixed" if "fixed" in low else "imsa-open"
+
     ordered_keys = [
-        "imsa-fixed",
-        "imsa-endurance",
-        "imsa-open",
         "gt3-fixed",
         "gt3-sprint",
         "gt-endurance-3h",
         "gt3-eu",
         "gt3-am",
         "gt3-ap",
+        "imsa-endurance",
         "global-endurance",
     ]
     for sid in ordered_keys:
-        keywords = SERIES_MAP.get(sid, [])
-        if any(kw in low for kw in keywords):
+        word_groups = SERIES_KEYWORDS.get(sid, [])
+        if any(all(word in low for word in group) for group in word_groups):
             return sid
+
     return None
 
 
@@ -323,7 +311,7 @@ def parse_entry(entry: dict, only_gt3: bool = False) -> tuple[str, int | None] |
     return car_label, pos_int
 
 
-def score_split_entries(entries: list[dict], only_gt3: bool = False) -> Counter:
+def score_split_entries(entries: list[dict], only_gt3: bool = False, sof_multiplier: float = 1.0) -> Counter:
     scores = Counter()
     for entry in entries:
         parsed = parse_entry(entry, only_gt3=only_gt3)
@@ -331,79 +319,165 @@ def score_split_entries(entries: list[dict], only_gt3: bool = False) -> Counter:
             continue
         car_name, pos = parsed
 
-        weight = 1
+        weight = 1.0
         if pos == 1:
-            weight += 6
+            weight += 6.0
         elif pos == 2:
-            weight += 4
+            weight += 4.0
         elif pos == 3:
-            weight += 2
+            weight += 2.0
         elif pos is not None and 4 <= pos <= 10:
-            weight += 1
+            weight += 1.0
 
-        scores[car_name] += weight
+        scores[car_name] += weight * sof_multiplier
     return scores
 
 
+def load_json_safe(path: Path) -> dict:
+    if not path.exists():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except Exception as exc:
+        print(f"[Cache] Не удалось прочитать {path}: {exc}")
+        return {}
+
+
 def main() -> None:
+    now_iso = datetime.now(timezone.utc).isoformat()
     rain_by_sid = fetch_upcoming_rain_by_series()
+
+    previous_meta = load_json_safe(OUT_PATH)
+    previous_series = previous_meta.get("series") if isinstance(previous_meta.get("series"), dict) else {}
+    history_data = load_json_safe(HISTORY_PATH)
+    stored_splits_by_sid: dict[str, dict] = (
+        history_data.get("splits_by_series") if isinstance(history_data.get("splits_by_series"), dict) else {}
+    )
 
     recent_data = fetch_json(RECENT_URL)
     items = recent_data if isinstance(recent_data, list) else recent_data.get("results") or recent_data.get("data") or []
 
-    grouped_splits: dict[str, list[dict]] = defaultdict(list)
+    fresh_splits_by_sid: dict[str, list[dict]] = defaultdict(list)
     for item in items:
         if not isinstance(item, dict):
             continue
         season_name = str(item.get("season_name") or item.get("series_name") or "")
         sid = detect_series_id(season_name)
         if sid:
-            grouped_splits[sid].append(item)
+            fresh_splits_by_sid[sid].append(item)
 
-    if not grouped_splits:
-        print("В resultsrecent пока нет серий из SERIES_MAP.")
-        return
+    # Обновляем сохранённый пул сплитов для серий, которые попали в текущий срез
+    for sid, splits in fresh_splits_by_sid.items():
+        series_pool = stored_splits_by_sid.get(sid) if isinstance(stored_splits_by_sid.get(sid), dict) else {}
+        for sp in splits:
+            sub_id = extract_subsession_id(sp)
+            if not sub_id:
+                continue
+            sof = extract_sof(sp)
+            season_name = str(sp.get("season_name") or sp.get("series_name") or sid)
+            series_pool[sub_id] = {
+                "subsession_id": sub_id,
+                "sof": sof,
+                "season_name": season_name,
+                "seen_at": now_iso,
+            }
 
-    by_series_id = {}
-    for sid, splits in grouped_splits.items():
+        # Оставляем топ-N сплитов по SoF, чтобы история не разрасталась бесконечно
+        ranked = sorted(
+            series_pool.values(),
+            key=lambda x: (float(x.get("sof") or 0.0), str(x.get("seen_at") or "")),
+            reverse=True,
+        )[:MAX_STORED_SPLITS_PER_SERIES]
+        stored_splits_by_sid[sid] = {row["subsession_id"]: row for row in ranked}
+
+    by_series_id: dict[str, dict] = dict(previous_series)
+    all_known_sids = set(previous_series.keys()) | set(stored_splits_by_sid.keys())
+
+    for sid in sorted(all_known_sids):
         only_gt3 = sid in MULTICLASS_SERIES_IDS
-        best_split = max(splits, key=extract_sof)
-        sub_id = extract_subsession_id(best_split)
-        sof = extract_sof(best_split)
-        season_name = str(best_split.get("season_name") or best_split.get("series_name") or sid)
+        pool_rows = list((stored_splits_by_sid.get(sid) or {}).values())
+        fresh_count = len(fresh_splits_by_sid.get(sid, []))
 
-        print(f"\n[{sid}] {season_name} -> subsession_id={sub_id}, SoF={sof}, splits_found={len(splits)}, gt3_only={only_gt3}")
-        if not sub_id:
+        if not pool_rows:
             continue
 
-        result_data = fetch_json(RESULT_URL_TEMPLATE.format(subsession_id=sub_id))
-        entries = extract_entries(result_data)
-        scores = score_split_entries(entries, only_gt3=only_gt3)
-        if not scores:
-            print("  Не удалось прочитать подходящие машины из сессии.")
+        pool_rows.sort(
+            key=lambda x: (float(x.get("sof") or 0.0), str(x.get("seen_at") or "")),
+            reverse=True,
+        )
+        best_split = pool_rows[0]
+        best_sub_id = str(best_split["subsession_id"])
+        best_sof = float(best_split.get("sof") or 0.0)
+        season_name = str(best_split.get("season_name") or sid)
+
+        print(
+            f"\n[{sid}] {season_name} -> best_subsession_id={best_sub_id}, "
+            f"SoF={best_sof}, fresh_splits={fresh_count}, cached_splits={len(pool_rows)}, gt3_only={only_gt3}"
+        )
+
+        combined_scores = Counter()
+        scored_splits_count = 0
+
+        for row in pool_rows[:TOP_SPLITS_TO_SCORE]:
+            sub_id = str(row["subsession_id"])
+            sof_val = float(row.get("sof") or 0.0)
+            sof_mult = max(0.5, sof_val / 2000.0) if sof_val > 0 else 1.0
+            try:
+                result_data = fetch_json(RESULT_URL_TEMPLATE.format(subsession_id=sub_id))
+                entries = extract_entries(result_data)
+                split_scores = score_split_entries(entries, only_gt3=only_gt3, sof_multiplier=sof_mult)
+                if split_scores:
+                    combined_scores.update(split_scores)
+                    scored_splits_count += 1
+            except Exception as exc:
+                print(f"  Не удалось прочитать сессию {sub_id}: {exc}")
+
+        if not combined_scores:
+            print("  Не удалось прочитать подходящие машины — оставляем предыдущие данные (если были).")
             continue
 
-        top_three = [car for car, _ in scores.most_common(3)]
+        top_three = [car for car, _ in combined_scores.most_common(3)]
+        rounded_scores = {car: round(pts, 1) for car, pts in combined_scores.most_common(10)}
         print("  Топ-3:", top_three)
 
         rain_info = rain_by_sid.get(sid, {})
+        prev_entry = by_series_id.get(sid, {})
+
         by_series_id[sid] = {
             "season_name": season_name,
-            "subsession_id": sub_id,
-            "strength_of_field": sof,
+            "subsession_id": best_sub_id,
+            "strength_of_field": best_sof,
+            "splits_sampled": scored_splits_count,
             "top_3": top_three,
-            "scores": dict(scores.most_common(10)),
-            "rain_chance": rain_info.get("rain_chance"),
-            "rain_slot_time": rain_info.get("slot_time"),
+            "scores": rounded_scores,
+            "last_seen_at": now_iso if fresh_count > 0 else prev_entry.get("last_seen_at", now_iso),
+            "rain_chance": rain_info.get("rain_chance", prev_entry.get("rain_chance")),
+            "rain_slot_time": rain_info.get("slot_time", prev_entry.get("rain_slot_time")),
         }
 
+    if not by_series_id:
+        print("Пока нет данных ни по одной серии.")
+        return
+
+    HISTORY_PATH.write_text(
+        json.dumps(
+            {
+                "updated_at": now_iso,
+                "splits_by_series": stored_splits_by_sid,
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+
     payload = {
-        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": now_iso,
         "series": by_series_id,
     }
-    out_path = Path("meta.json")
-    out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"\nСохранено в {out_path.resolve()}")
+    OUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"\nСохранено в {OUT_PATH.resolve()}")
 
 
 if __name__ == "__main__":
