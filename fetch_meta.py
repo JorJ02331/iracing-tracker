@@ -15,13 +15,29 @@ IRACING_RACE_GUIDE_URL = "https://members-ng.iracing.com/data/season/race_guide"
 
 SERIES_MAP = {
     "gt3-sprint": ["gt3 sprint"],
-    "gt3-fixed": ["gt3 challenge fixed", "gt3 fixed"],
+    "gt3-fixed": ["gt3 challenge fixed", "gt3 challenge - fixed", "gt3 fixed"],
     "gt-endurance-3h": ["gt endurance series", "gt endurance"],
-    "gt3-eu": ["gt3 regional tour - europe", "gt3 europe"],
-    "gt3-am": ["gt3 regional tour - americas", "gt3 americas"],
-    "gt3-ap": ["gt3 regional tour - asia pacific", "gt3 asia pacific"],
+    "gt3-eu": [
+        "gt3 regional tour - europe",
+        "gt3 regional tour by sensithaptics - europe",
+        "gt3 regional tour by sensit! - europe",
+        "gt3 europe",
+    ],
+    "gt3-am": [
+        "gt3 regional tour - americas",
+        "gt3 regional tour by sensithaptics - americas",
+        "gt3 regional tour by sensit! - americas",
+        "gt3 americas",
+    ],
+    "gt3-ap": [
+        "gt3 regional tour - asia pacific",
+        "gt3 regional tour by sensithaptics-asia pacific",
+        "gt3 regional tour by sensithaptics - asia pacific",
+        "gt3 regional tour by sensit! - asiapacific",
+        "gt3 asia pacific",
+    ],
     "imsa-open": ["imsa iracing series"],
-    "imsa-fixed": ["imsa iracing series fixed", "imsa fixed"],
+    "imsa-fixed": ["imsa iracing series fixed", "imsa iracing series - fixed", "imsa fixed"],
     "imsa-endurance": ["imsa endurance series", "imsa endurance"],
     "global-endurance": ["global endurance tour", "global endurance"],
 }
