@@ -20,7 +20,11 @@ TOP_SPLITS_TO_SCORE = 5
 
 SERIES_KEYWORDS = {
     "gt3-fixed": [("gt3", "fixed")],
-    "gt3-sprint": [("gt3", "sprint")],
+    "gt3-sprint": [
+        ("gt3", "sprint"),
+        ("gt", "sprint", "simucube"),
+        ("gt sprint",),
+    ],
     "gt-endurance-3h": [("gt", "endurance")],
     "gt3-eu": [("gt3", "europe")],
     "gt3-am": [("gt3", "americas")],
