@@ -53,31 +53,43 @@
   <div id="app" class="mx-auto flex min-h-screen w-full max-w-xl flex-col pb-10">
     <header class="glass-header sticky top-0 z-30 border-b border-slate-800/80 px-3.5 py-2.5">
       <div class="flex items-center justify-between gap-2">
-        <!-- Тумблер режима: Неделя / Сезон (всегда стартует в режиме "Неделя") -->
-        <button
+        <div
           id="viewModeSwitch"
-          type="button"
-          aria-label="Переключить режим Неделя / Сезон"
-          aria-pressed="false"
-          class="relative grid w-[132px] shrink-0 cursor-pointer grid-cols-2 items-center rounded-xl border border-white/15 bg-surface-850 p-1 shadow-inner active:scale-[0.98]"
+          role="group"
+          aria-label="Переключить режим Неделя / Сезон / Special"
+          class="relative grid w-[198px] shrink-0 grid-cols-3 items-center rounded-xl border border-white/15 bg-surface-850 p-1 shadow-inner"
         >
           <span
             id="viewModeThumb"
             style="transform: translateX(0%)"
-            class="pill-thumb pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg bg-white shadow-sm"
+            class="pill-thumb pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-lg bg-white shadow-sm"
           ></span>
-          <span id="viewModeWeekLabel" class="relative z-10 py-1 text-center text-xs font-extrabold text-slate-950 transition-colors">Неделя</span>
-          <span id="viewModeSeasonLabel" class="relative z-10 py-1 text-center text-xs font-semibold text-slate-300 transition-colors">Сезон</span>
-        </button>
+          <button
+            id="viewModeWeekBtn"
+            type="button"
+            onclick="setViewMode('week', false)"
+            class="relative z-10 py-1 text-center text-xs font-extrabold text-slate-950 transition-colors"
+          >Неделя</button>
+          <button
+            id="viewModeSeasonBtn"
+            type="button"
+            onclick="setViewMode('season', false)"
+            class="relative z-10 py-1 text-center text-xs font-semibold text-slate-300 transition-colors hover:text-white"
+          >Сезон</button>
+          <button
+            id="viewModeSpecialBtn"
+            type="button"
+            onclick="setViewMode('special', false)"
+            class="relative z-10 py-1 text-center text-xs font-semibold text-slate-300 transition-colors hover:text-white"
+          >Special</button>
+        </div>
 
-        <!-- Селектор недели (активен в режиме "Неделя") -->
         <select
           id="customWeekSelect"
           aria-label="Выбор недели сезона"
           class="min-w-0 flex-1 rounded-xl border border-slate-700/80 bg-surface-850 px-2.5 py-2 text-xs font-semibold text-white focus:border-blue-500 focus:outline-none"
         ></select>
 
-        <!-- Скрытый input для ручной загрузки meta.json при открытии через file:// -->
         <input id="metaFileInput" type="file" accept=".json,application/json" class="hidden" />
         <button
           id="loadMetaFileBtn"
@@ -95,7 +107,6 @@
     <main id="seriesFeed" class="flex flex-col gap-2.5 px-3.5 pt-3"></main>
   </div>
 
-  <!-- Модальное окно расписания сезона -->
   <div id="seasonScheduleModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/80 backdrop-blur-xs sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="seasonScheduleTitle">
     <div class="flex max-h-[90vh] w-full max-w-xl flex-col rounded-t-3xl border border-slate-800 bg-surface-900 shadow-2xl sm:rounded-3xl">
       <div class="flex items-start justify-between gap-3 border-b border-slate-800 p-4">
@@ -179,6 +190,15 @@
       'Nürburgring Grand-Prix-Strecke - Grand Prix': {
         country: '🇩🇪', short: 'Nürburgring GP'
       },
+      'Nürburgring Combined - Gesamtstrecke 24h': {
+        country: '🇩🇪', short: 'Nürburgring 24h', img: './tracks/nordschleife.jpeg'
+      },
+      'Sebring International Raceway - International': {
+        country: '🇺🇸', short: 'Sebring', img: './tracks/sebring.jpeg'
+      },
+      'Michelin Raceway Road Atlanta - Full Course': {
+        country: '🇺🇸', short: 'Road Atlanta', img: './tracks/road-atlanta.jpeg'
+      },
       'Silverstone Circuit - Grand Prix': {
         country: '🇬🇧', short: 'Silverstone GP'
       },
@@ -201,7 +221,7 @@
         country: '🇺🇸', short: 'Sonoma'
       },
       'Circuit of the Americas - Grand Prix': {
-        country: '🇺🇸', short: 'COTA'
+        country: '🇺🇸', short: 'COTA', img: './tracks/cota.jpeg'
       },
       'Canadian Tire Motorsports Park': {
         country: '🇨🇦', short: 'Mosport'
@@ -258,6 +278,139 @@
         country: '🇮🇹', short: 'Mugello'
       }
     };
+
+    const SPECIAL_EVENTS_2027 = [
+      {
+        id: 'daytona-24',
+        name: 'Daytona 24',
+        dateLabel: '22–24 янв',
+        startDate: '2027-01-22',
+        endDate: '2027-01-24',
+        seasonWeek: 6,
+        track: 'Daytona International Speedway - Road Course',
+        duration: '24 ч',
+        classes: 'GTP · LMP2 · GT3',
+        gt3Only: false,
+        accent: 'from-blue-600/25 to-slate-900/50',
+      },
+      {
+        id: 'bathurst-12',
+        name: 'Bathurst 12',
+        dateLabel: '26–28 фев',
+        startDate: '2027-02-26',
+        endDate: '2027-02-28',
+        seasonWeek: 11,
+        track: 'Mount Panorama Circuit',
+        duration: '12 ч',
+        classes: 'GT3 Only',
+        gt3Only: true,
+        accent: 'from-amber-600/25 to-stone-950/50',
+      },
+      {
+        id: 'sebring-12',
+        name: 'Sebring 12',
+        dateLabel: '26–28 мар',
+        startDate: '2027-03-26',
+        endDate: '2027-03-28',
+        seasonWeek: null,
+        track: 'Sebring International Raceway - International',
+        duration: '12 ч',
+        classes: 'GTP · LMP2 · GT3',
+        gt3Only: false,
+        accent: 'from-emerald-600/20 to-slate-900/50',
+      },
+      {
+        id: 'texas-8h',
+        name: 'Texas 8 Hour',
+        dateLabel: '30 апр – 2 мая',
+        startDate: '2027-04-30',
+        endDate: '2027-05-02',
+        seasonWeek: null,
+        track: 'Circuit of the Americas - Grand Prix',
+        duration: '8 ч',
+        classes: 'GT3 Only',
+        gt3Only: true,
+        accent: 'from-red-600/20 to-slate-900/50',
+      },
+      {
+        id: 'nurburgring-24h',
+        name: 'Nürburgring 24h',
+        dateLabel: '7–9 мая',
+        startDate: '2027-05-07',
+        endDate: '2027-05-09',
+        seasonWeek: null,
+        track: 'Nürburgring Combined - Gesamtstrecke 24h',
+        duration: '24 ч',
+        classes: 'GT3 · PCup · GT4 · TCR',
+        gt3Only: false,
+        accent: 'from-yellow-600/20 to-slate-900/50',
+      },
+      {
+        id: 'watkins-glen-6h',
+        name: 'Watkins Glen 6 Hour',
+        dateLabel: '18–20 июн',
+        startDate: '2027-06-18',
+        endDate: '2027-06-20',
+        seasonWeek: null,
+        track: 'Watkins Glen International - Boot',
+        duration: '6 ч',
+        classes: 'GTP · LMP2 · GT3',
+        gt3Only: false,
+        accent: 'from-sky-600/20 to-slate-900/50',
+      },
+      {
+        id: 'spa-24',
+        name: 'Spa 24',
+        dateLabel: '9–11 июл',
+        startDate: '2027-07-09',
+        endDate: '2027-07-11',
+        seasonWeek: null,
+        track: 'Circuit de Spa-Francorchamps - Grand Prix Pits',
+        duration: '24 ч',
+        classes: 'GT3 Only',
+        gt3Only: true,
+        accent: 'from-rose-600/25 to-slate-900/50',
+      },
+      {
+        id: 'road-america-6h',
+        name: '6 Hours of Road America',
+        dateLabel: '30 июл – 1 авг',
+        startDate: '2027-07-30',
+        endDate: '2027-08-01',
+        seasonWeek: null,
+        track: 'Road America - Full Course',
+        duration: '6 ч',
+        classes: 'GTP · LMP2 · GT3',
+        gt3Only: false,
+        accent: 'from-indigo-600/20 to-slate-900/50',
+      },
+      {
+        id: 'suzuka-1000km',
+        name: 'Suzuka 1000km',
+        dateLabel: '27–29 авг',
+        startDate: '2027-08-27',
+        endDate: '2027-08-29',
+        seasonWeek: null,
+        track: 'Suzuka International Racing Course - Grand Prix',
+        duration: '1000 км',
+        classes: 'GT3 Only',
+        gt3Only: true,
+        accent: 'from-purple-600/20 to-slate-900/50',
+      },
+      {
+        id: 'petit-le-mans',
+        name: 'Petit Le Mans',
+        dateLabel: '1–3 окт',
+        startDate: '2027-10-01',
+        endDate: '2027-10-03',
+        seasonWeek: null,
+        track: 'Michelin Raceway Road Atlanta - Full Course',
+        duration: '10 ч',
+        classes: 'GTP · LMP2 · GT3',
+        gt3Only: false,
+        accent: 'from-teal-600/20 to-slate-900/50',
+      },
+    ];
 
     const SERIES_DATA = [
       {
@@ -564,10 +717,11 @@
       API_META_CACHE: 'ir2027s1_api_meta_cache_v3',
       SWITCH_MODES: 'ir2027s1_switch_modes_v1',
       SEASON_PICKS: 'ir2027s1_season_picks_v1',
+      SPECIAL_PICKS: 'ir2027_special_picks_v1',
     };
 
     const state = {
-      viewMode: 'week', // всегда стартуем с 'week'
+      viewMode: 'week',
       currentSeasonWeek: 1,
       baseWeek: 1,
       apiMeta: {},
@@ -578,7 +732,8 @@
         imsa: 'open',
         regional: 'eu',
       },
-      seasonPicks: {}, // { [week]: optionKey }
+      seasonPicks: {},
+      specialPicks: {},
       modalOpen: false,
       historyGuardActive: false,
       suppressPopstate: false,
@@ -720,6 +875,13 @@
             state.seasonPicks = parsedPicks;
           }
         }
+        const savedSpecial = localStorage.getItem(STORAGE_KEYS.SPECIAL_PICKS);
+        if (savedSpecial) {
+          const parsedSpecial = JSON.parse(savedSpecial);
+          if (parsedSpecial && typeof parsedSpecial === 'object') {
+            state.specialPicks = parsedSpecial;
+          }
+        }
         const cachedApi = localStorage.getItem(STORAGE_KEYS.API_META_CACHE);
         if (cachedApi) {
           const parsedApi = JSON.parse(cachedApi);
@@ -750,6 +912,22 @@
       try {
         localStorage.setItem(STORAGE_KEYS.SEASON_PICKS, JSON.stringify(state.seasonPicks));
       } catch (err) {}
+    }
+
+    function saveSpecialPicks() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SPECIAL_PICKS, JSON.stringify(state.specialPicks));
+      } catch (err) {}
+    }
+
+    function toggleSpecialPick(eventId, event) {
+      if (event) {
+        event.stopPropagation();
+        event.preventDefault();
+      }
+      state.specialPicks[eventId] = !state.specialPicks[eventId];
+      saveSpecialPicks();
+      renderSpecialEvents();
     }
 
     function ensureHistoryGuard() {
@@ -784,42 +962,39 @@
     }
 
     function syncViewModeUI() {
-      const isSeason = state.viewMode === 'season';
+      const mode = state.viewMode;
+      const isWeek = mode === 'week';
       const thumb = document.getElementById('viewModeThumb');
-      const weekLbl = document.getElementById('viewModeWeekLabel');
-      const seasonLbl = document.getElementById('viewModeSeasonLabel');
+      const weekBtn = document.getElementById('viewModeWeekBtn');
+      const seasonBtn = document.getElementById('viewModeSeasonBtn');
+      const specialBtn = document.getElementById('viewModeSpecialBtn');
       const selectEl = document.getElementById('customWeekSelect');
       const metaBtn = document.getElementById('loadMetaFileBtn');
-      const switchBtn = document.getElementById('viewModeSwitch');
 
+      const idx = mode === 'season' ? 1 : mode === 'special' ? 2 : 0;
       if (thumb) {
-        thumb.style.transform = isSeason ? 'translateX(100%)' : 'translateX(0%)';
+        thumb.style.transform = 'translateX(' + (idx * 100) + '%)';
       }
-      if (switchBtn) {
-        switchBtn.setAttribute('aria-pressed', isSeason ? 'true' : 'false');
-      }
-      if (weekLbl) {
-        weekLbl.className = !isSeason
-          ? 'relative z-10 py-1 text-center text-xs font-extrabold text-slate-950 transition-colors'
-          : 'relative z-10 py-1 text-center text-xs font-semibold text-slate-300 transition-colors';
-      }
-      if (seasonLbl) {
-        seasonLbl.className = isSeason
-          ? 'relative z-10 py-1 text-center text-xs font-extrabold text-slate-950 transition-colors'
-          : 'relative z-10 py-1 text-center text-xs font-semibold text-slate-300 transition-colors';
-      }
+
+      const activeCls = 'relative z-10 py-1 text-center text-xs font-extrabold text-slate-950 transition-colors';
+      const inactiveCls = 'relative z-10 py-1 text-center text-xs font-semibold text-slate-300 transition-colors hover:text-white';
+
+      if (weekBtn) weekBtn.className = mode === 'week' ? activeCls : inactiveCls;
+      if (seasonBtn) seasonBtn.className = mode === 'season' ? activeCls : inactiveCls;
+      if (specialBtn) specialBtn.className = mode === 'special' ? activeCls : inactiveCls;
+
       if (selectEl) {
-        selectEl.classList.toggle('hidden', isSeason);
+        selectEl.classList.toggle('hidden', !isWeek);
       }
       if (metaBtn) {
-        metaBtn.classList.toggle('hidden', isSeason);
+        metaBtn.classList.toggle('hidden', !isWeek);
       }
     }
 
     function setViewMode(nextMode, fromPopstate) {
       if (state.viewMode === nextMode) return;
       state.viewMode = nextMode;
-      if (nextMode === 'season' && !fromPopstate) {
+      if (nextMode !== 'week' && !fromPopstate) {
         ensureHistoryGuard();
       } else if (nextMode === 'week' && !fromPopstate && !state.modalOpen) {
         popHistoryGuardSilently();
@@ -828,11 +1003,6 @@
       setTimeout(() => {
         renderMain();
       }, 120);
-    }
-
-    function toggleViewMode() {
-      const nextMode = state.viewMode === 'week' ? 'season' : 'week';
-      setViewMode(nextMode, false);
     }
 
     function animateAndUpdateSwitch(group, nextMode, event) {
@@ -1119,6 +1289,33 @@
       );
     }
 
+    function renderWeekSpecialBanner(weekNumber) {
+      const matched = SPECIAL_EVENTS_2027.find((ev) => ev.seasonWeek === weekNumber);
+      if (!matched) return '';
+      const trackMeta = getTrackMeta(matched.track);
+      const isGoing = Boolean(state.specialPicks[matched.id]);
+
+      return (
+        '<div onclick="setViewMode(\'special\', false)" role="button" tabindex="0" ' +
+          'class="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-amber-400/35 bg-gradient-to-r from-amber-500/15 via-surface-900 to-surface-900 px-3.5 py-2.5 shadow-sm transition hover:border-amber-400/60 active:scale-[0.99]">' +
+          '<div class="min-w-0 flex-1">' +
+            '<div class="flex items-center gap-1.5">' +
+              '<span class="rounded bg-amber-400/20 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Special Event</span>' +
+              '<span class="text-[11px] font-semibold text-slate-300">' + escapeHtml(matched.dateLabel) + '</span>' +
+              (isGoing ? '<span class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">Еду</span>' : '') +
+            '</div>' +
+            '<p class="mt-0.5 truncate text-sm font-extrabold text-white">' +
+              trackMeta.country + ' ' + escapeHtml(matched.name) +
+              ' <span class="font-medium text-slate-400">· ' + escapeHtml(matched.duration) + '</span>' +
+            '</p>' +
+          '</div>' +
+          '<svg class="h-4 w-4 shrink-0 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">' +
+            '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />' +
+          '</svg>' +
+        '</div>'
+      );
+    }
+
     function renderWeekFeed() {
       const feedEl = document.getElementById('seriesFeed');
       feedEl.className = 'flex flex-col gap-2.5 px-3.5 pt-3';
@@ -1126,8 +1323,9 @@
       const currentW = state.baseWeek;
       const nextW = currentW < 12 ? currentW + 1 : null;
       const cards = buildFeedCards();
+      const specialBannerHtml = renderWeekSpecialBanner(currentW);
 
-      feedEl.innerHTML = cards
+      const cardsHtml = cards
         .map(({ series, title, switchGroup, switchType, activeMode }) => {
           const currInfo = getTrackForSeasonWeek(series, currentW);
           const nextInfo = nextW ? getTrackForSeasonWeek(series, nextW) : null;
@@ -1221,6 +1419,8 @@
           );
         })
         .join('');
+
+      feedEl.innerHTML = specialBannerHtml + cardsHtml;
     }
 
     function formatMergedSeriesLabel(tags, hasGt3) {
@@ -1418,9 +1618,84 @@
       feedEl.innerHTML = blocks.join('');
     }
 
+    function getSpecialCountdownBadge(ev) {
+      const now = new Date();
+      const start = new Date(ev.startDate + 'T00:00:00Z');
+      const end = new Date(ev.endDate + 'T23:59:59Z');
+
+      if (now >= start && now <= end) {
+        return '<span class="rounded-md border border-emerald-400/40 bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-300">Идёт сейчас</span>';
+      }
+      if (now > end) {
+        return '<span class="rounded-md bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">Прошёл</span>';
+      }
+      const diffDays = Math.max(1, Math.ceil((start - now) / 86400000));
+      return '<span class="rounded-md border border-blue-400/30 bg-blue-500/15 px-1.5 py-0.5 text-[10px] font-bold text-blue-300">через ' + diffDays + ' дн</span>';
+    }
+
+    function renderSpecialEvents() {
+      const feedEl = document.getElementById('seriesFeed');
+      feedEl.className = 'flex flex-col gap-2.5 px-3.5 pt-3';
+
+      const cardsHtml = SPECIAL_EVENTS_2027.map((ev) => {
+        const trackMeta = getTrackMeta(ev.track);
+        const isGoing = Boolean(state.specialPicks[ev.id]);
+        const countdownBadge = getSpecialCountdownBadge(ev);
+        const weekTag = ev.seasonWeek
+          ? '<span class="rounded-md border border-amber-400/30 bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">2027S1 · W' + ev.seasonWeek + '</span>'
+          : '';
+        const classTag = ev.gt3Only
+          ? '<span class="rounded-md border border-white/10 bg-black/35 px-1.5 py-0.5 text-[10px] font-semibold text-amber-200">' + escapeHtml(ev.duration) + ' · GT3 Only</span>'
+          : '<span class="rounded-md border border-white/10 bg-black/35 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">' + escapeHtml(ev.duration) + ' · ' + escapeHtml(ev.classes) + '</span>';
+
+        const goingBtnCls = isGoing
+          ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-300 font-extrabold'
+          : 'border-white/15 bg-surface-950/75 text-slate-300 font-semibold hover:border-slate-600 hover:text-white';
+
+        return (
+          '<article onclick="toggleSpecialPick(\'' + ev.id + '\', event)" role="button" tabindex="0" ' +
+            'class="cursor-pointer overflow-hidden rounded-2xl border ' +
+            (isGoing ? 'border-emerald-500/50 bg-surface-900 ring-1 ring-emerald-500/25' : 'border-slate-800 bg-surface-900') +
+            ' shadow-sm transition hover:border-slate-700 active:scale-[0.99]">' +
+            '<div class="bg-gradient-to-br ' + ev.accent + ' p-3">' +
+              '<div class="flex items-start justify-between gap-2">' +
+                '<div class="min-w-0 flex-1">' +
+                  '<div class="flex flex-wrap items-center gap-1.5">' +
+                    '<span class="text-xs font-extrabold text-blue-400">' + escapeHtml(ev.dateLabel) + '</span>' +
+                    countdownBadge +
+                    weekTag +
+                  '</div>' +
+                  '<h2 class="mt-1 truncate text-sm font-extrabold text-white">' + escapeHtml(ev.name) + '</h2>' +
+                  '<div class="mt-1 flex flex-wrap items-center gap-1.5">' + classTag + '</div>' +
+                '</div>' +
+                '<button type="button" onclick="toggleSpecialPick(\'' + ev.id + '\', event)" ' +
+                  'class="shrink-0 rounded-xl border px-2.5 py-1.5 text-xs transition active:scale-95 ' + goingBtnCls + '">' +
+                  (isGoing ? '✓ Еду' : 'Отметить') +
+                '</button>' +
+              '</div>' +
+              '<div class="mt-2.5 flex min-h-[66px] items-center justify-between gap-3 rounded-xl border border-white/10 bg-surface-950/75 px-3 py-2">' +
+                '<div class="min-w-0 flex-1">' +
+                  '<div class="flex items-center gap-1.5">' +
+                    '<span class="text-base leading-none">' + trackMeta.country + '</span>' +
+                    '<p class="truncate text-sm font-bold text-white">' + escapeHtml(trackMeta.short) + '</p>' +
+                  '</div>' +
+                  '<p class="mt-0.5 truncate text-[11px] text-slate-400">' + escapeHtml(ev.track) + '</p>' +
+                '</div>' +
+                renderTrackImage(ev.track, 'h-14 w-22') +
+              '</div>' +
+            '</div>' +
+          '</article>'
+        );
+      }).join('');
+
+      feedEl.innerHTML = cardsHtml;
+    }
+
     function renderMain() {
       if (state.viewMode === 'season') {
         renderSeasonTimeline();
+      } else if (state.viewMode === 'special') {
+        renderSpecialEvents();
       } else {
         renderWeekFeed();
       }
@@ -1513,8 +1788,6 @@
     }
 
     function bindEvents() {
-      document.getElementById('viewModeSwitch').addEventListener('click', toggleViewMode);
-
       document.getElementById('loadMetaFileBtn').addEventListener('click', () => {
         document.getElementById('metaFileInput').click();
       });
@@ -1561,7 +1834,7 @@
           closeSeasonScheduleModal(true);
           return;
         }
-        if (state.viewMode === 'season') {
+        if (state.viewMode !== 'week') {
           setViewMode('week', true);
         }
       });
