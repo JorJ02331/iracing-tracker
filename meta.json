@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16T03:01:11.957720+00:00",
+  "updated_at": "2026-12-16T04:01:07.408957+00:00",
   "series": {
     "gt3-fixed": {
       "season_name": "GT3 Challenge Fixed by Fanatec - 2027 Season 1",
@@ -53,26 +53,22 @@
     },
     "gt3-ap": {
       "season_name": "GT3 Regional Tour by SensitHaptics-Asia Pacific - 2027 Season 1",
-      "subsession_id": "90774994",
-      "strength_of_field": 2317.0,
-      "splits_sampled": 3,
+      "subsession_id": "90776208",
+      "strength_of_field": 2744.0,
+      "splits_sampled": 1,
       "top_3": [
-        "Ferrari",
+        "Corvette",
         "Lamborghini",
-        "Porsche"
+        "Ferrari"
       ],
       "scores": {
-        "Ferrari": 18.1,
-        "Lamborghini": 15.9,
-        "Porsche": 14.5,
-        "Corvette": 14.4,
-        "McLaren": 9.5,
-        "Mercedes": 6.8,
-        "Aston": 6.8,
-        "Ford": 1.2,
-        "BMW M4": 0.5
+        "Corvette": 20.6,
+        "Lamborghini": 9.6,
+        "Ferrari": 8.2,
+        "Porsche": 5.5,
+        "Ford": 1.4
       },
-      "last_seen_at": "2026-12-16T03:01:11.957720+00:00",
+      "last_seen_at": "2026-12-16T04:01:07.408957+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
