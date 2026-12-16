@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16T16:01:11.325166+00:00",
+  "updated_at": "2026-12-16T17:01:18.018741+00:00",
   "series": {
     "gt3-fixed": {
       "season_name": "GT3 Challenge Fixed by Fanatec - 2027 Season 1",
@@ -22,7 +22,7 @@
         "Audi": 1.3,
         "Porsche": 1.2
       },
-      "last_seen_at": "2026-12-16T16:01:11.325166+00:00",
+      "last_seen_at": "2026-12-16T17:01:18.018741+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
