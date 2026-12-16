@@ -279,7 +279,7 @@
         country: '🇺🇸', short: 'Road Atlanta', img: './tracks/road-atlanta.jpeg'
       },
       'Silverstone Circuit - Grand Prix': {
-        country: '🇬🇧', short: 'Silverstone GP'
+        country: '🇬🇧', short: 'Silverstone GP', img: './tracks/silverstone.jpeg'
       },
       'St. Petersburg Grand Prix - Grand Prix': {
         country: '🇺🇸', short: 'St. Petersburg'
@@ -436,6 +436,19 @@
         classes: 'GT3 · PCup · GT4 · TCR',
         gt3Only: false,
         accent: 'from-yellow-600/20 to-slate-900/50',
+      },
+      {
+        id: 'silverstone-500',
+        name: 'Silverstone 500',
+        dateLabel: '28–30 мая',
+        startDate: '2027-05-28',
+        endDate: '2027-05-30',
+        seasonWeek: null,
+        track: 'Silverstone Circuit - Grand Prix',
+        duration: '500 км',
+        classes: 'GT3 · GT4',
+        gt3Only: false,
+        accent: 'from-cyan-600/20 to-slate-900/50',
       },
       {
         id: 'watkins-glen-6h',
@@ -766,7 +779,7 @@
         slotsUtc: [
           { day: 'Sat', hour: 2, minute: 0 },
           { day: 'Sat', hour: 7, minute: 0 },
-          { day: 'Sat', hour: 18, minute: 0 },
+          { day: 18, hour: 18, minute: 0 },
           { day: 'Sun', hour: 14, minute: 0 },
         ],
         scheduleText: 'Раз в 2 нед.',
