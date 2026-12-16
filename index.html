@@ -51,13 +51,13 @@
 </head>
 <body class="min-h-screen bg-surface-950 text-slate-100 antialiased selection:bg-blue-500/30 selection:text-blue-200">
   <div id="app" class="mx-auto flex min-h-screen w-full max-w-xl flex-col pb-10">
-    <header class="glass-header sticky top-0 z-30 border-b border-slate-800/80 px-3.5 py-2.5">
-      <div class="flex items-center justify-between gap-2">
+    <header class="glass-header sticky top-0 z-30 border-b border-slate-800/80 px-3 py-2.5">
+      <div class="flex items-center gap-2">
         <div
           id="viewModeSwitch"
           role="group"
           aria-label="Переключить режим Неделя / Сезон / Special"
-          class="relative grid w-[198px] shrink-0 grid-cols-3 items-center rounded-xl border border-white/15 bg-surface-850 p-1 shadow-inner"
+          class="relative grid w-[172px] shrink-0 grid-cols-3 items-center rounded-xl border border-white/15 bg-surface-850 p-1 shadow-inner"
         >
           <span
             id="viewModeThumb"
@@ -68,26 +68,26 @@
             id="viewModeWeekBtn"
             type="button"
             onclick="setViewMode('week', false)"
-            class="relative z-10 py-1 text-center text-xs font-extrabold text-slate-950 transition-colors"
+            class="relative z-10 py-1 text-center text-[11px] font-extrabold text-slate-950 transition-colors"
           >Неделя</button>
           <button
             id="viewModeSeasonBtn"
             type="button"
             onclick="setViewMode('season', false)"
-            class="relative z-10 py-1 text-center text-xs font-semibold text-slate-300 transition-colors hover:text-white"
+            class="relative z-10 py-1 text-center text-[11px] font-semibold text-slate-300 transition-colors hover:text-white"
           >Сезон</button>
           <button
             id="viewModeSpecialBtn"
             type="button"
             onclick="setViewMode('special', false)"
-            class="relative z-10 py-1 text-center text-xs font-semibold text-slate-300 transition-colors hover:text-white"
+            class="relative z-10 py-1 text-center text-[11px] font-semibold text-slate-300 transition-colors hover:text-white"
           >Special</button>
         </div>
 
         <select
           id="customWeekSelect"
           aria-label="Выбор недели сезона"
-          class="min-w-0 flex-1 rounded-xl border border-slate-700/80 bg-surface-850 px-2.5 py-2 text-xs font-semibold text-white focus:border-blue-500 focus:outline-none"
+          class="min-w-0 flex-1 rounded-xl border border-slate-700/80 bg-surface-850 px-2 py-2 text-xs font-semibold text-white focus:border-blue-500 focus:outline-none"
         ></select>
 
         <input id="metaFileInput" type="file" accept=".json,application/json" class="hidden" />
@@ -99,7 +99,7 @@
           class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-700/80 bg-surface-850 px-2.5 py-2 text-xs font-medium text-slate-300 transition hover:bg-surface-800 active:scale-95"
         >
           <span id="metaSyncDot" class="h-2 w-2 shrink-0 rounded-full bg-slate-500"></span>
-          <span id="metaUpdatedLabel" class="hidden whitespace-nowrap text-[11px] text-slate-300"></span>
+          <span id="metaUpdatedLabel" class="hidden whitespace-nowrap text-[11px] text-slate-300 sm:inline"></span>
         </button>
       </div>
     </header>
@@ -168,6 +168,12 @@
       },
       'Daytona International Speedway - Road Course': {
         country: '🇺🇸', short: 'Daytona Road', img: './tracks/daytona.jpeg'
+      },
+      'Daytona International Speedway - Oval': {
+        country: '🇺🇸', short: 'Daytona Oval', img: './tracks/daytona-oval.jpeg'
+      },
+      'Daytona International Speedway - Oval Night': {
+        country: '🇺🇸', short: 'Daytona Oval', img: './tracks/daytona-oval.jpeg'
       },
       'WeatherTech Raceway at Laguna Seca - 2026': {
         country: '🇺🇸', short: 'Laguna Seca', img: './tracks/laguna-seca.jpeg'
@@ -292,6 +298,19 @@
         classes: 'GTP · LMP2 · GT3',
         gt3Only: false,
         accent: 'from-blue-600/25 to-slate-900/50',
+      },
+      {
+        id: 'daytona-500',
+        name: 'Daytona 500',
+        dateLabel: '12–14 фев',
+        startDate: '2027-02-12',
+        endDate: '2027-02-14',
+        seasonWeek: 9,
+        track: 'Daytona International Speedway - Oval',
+        duration: '500 миль',
+        classes: 'NASCAR',
+        gt3Only: false,
+        accent: 'from-orange-600/25 to-slate-900/50',
       },
       {
         id: 'bathurst-12',
@@ -976,8 +995,8 @@
         thumb.style.transform = 'translateX(' + (idx * 100) + '%)';
       }
 
-      const activeCls = 'relative z-10 py-1 text-center text-xs font-extrabold text-slate-950 transition-colors';
-      const inactiveCls = 'relative z-10 py-1 text-center text-xs font-semibold text-slate-300 transition-colors hover:text-white';
+      const activeCls = 'relative z-10 py-1 text-center text-[11px] font-extrabold text-slate-950 transition-colors';
+      const inactiveCls = 'relative z-10 py-1 text-center text-[11px] font-semibold text-slate-300 transition-colors hover:text-white';
 
       if (weekBtn) weekBtn.className = mode === 'week' ? activeCls : inactiveCls;
       if (seasonBtn) seasonBtn.className = mode === 'season' ? activeCls : inactiveCls;
@@ -1193,7 +1212,7 @@
       const selectEl = document.getElementById('customWeekSelect');
       selectEl.innerHTML = SEASON_WEEKS.map((w) => {
         const selectedAttr = state.baseWeek === w.week ? ' selected' : '';
-        return '<option value="' + w.week + '"' + selectedAttr + '>Неделя ' + w.week + ' (' + formatWeekDate(w.week) + ')</option>';
+        return '<option value="' + w.week + '"' + selectedAttr + '>W' + w.week + ' · ' + formatWeekDate(w.week) + '</option>';
       }).join('');
     }
 
