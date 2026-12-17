@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17T19:01:10.055134+00:00",
+  "updated_at": "2026-12-17T20:01:08.185241+00:00",
   "series": {
     "gt3-fixed": {
       "season_name": "GT3 Challenge Fixed by Fanatec - 2027 Season 1",
@@ -174,7 +174,7 @@
         "Lamborghini": 9.0,
         "Ford": 5.1
       },
-      "last_seen_at": "2026-12-17T19:01:10.055134+00:00",
+      "last_seen_at": "2026-12-17T20:01:08.185241+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     }
