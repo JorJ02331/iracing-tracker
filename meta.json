@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T06:14:13.091228+00:00",
+  "updated_at": "2026-12-19T07:01:13.867355+00:00",
   "series": {
     "gt3-fixed": {
       "season_name": "GT3 Challenge Fixed by Fanatec - 2027 Season 1",
@@ -23,7 +23,7 @@
         "Audi": 2.4,
         "Acura": 1.9
       },
-      "last_seen_at": "2026-12-19T06:14:13.091228+00:00",
+      "last_seen_at": "2026-12-19T07:01:13.867355+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -76,21 +76,16 @@
     },
     "gt3-eu": {
       "season_name": "GT3 Regional Tour by SensitHaptics - Europe - 2027 Season 1",
-      "subsession_id": "90848104",
-      "strength_of_field": 1839.0,
+      "subsession_id": "90850117",
+      "strength_of_field": 371.0,
       "splits_sampled": 1,
       "top_3": [
-        "Ferrari",
-        "Mercedes",
-        "BMW M4"
+        "Ford"
       ],
       "scores": {
-        "Ferrari": 7.4,
-        "Mercedes": 4.6,
-        "BMW M4": 2.8,
-        "Lamborghini": 1.8
+        "Ford": 0.5
       },
-      "last_seen_at": "2026-12-19T05:01:28.244471+00:00",
+      "last_seen_at": "2026-12-19T07:01:13.867355+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
