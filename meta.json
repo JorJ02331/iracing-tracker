@@ -1,29 +1,28 @@
 {
-  "updated_at": "2026-12-20T10:01:07.469102+00:00",
+  "updated_at": "2026-12-20T11:01:09.895389+00:00",
   "series": {
     "gt3-fixed": {
       "season_name": "GT3 Challenge Fixed by Fanatec - 2027 Season 1",
-      "subsession_id": "90877316",
-      "strength_of_field": 3542.0,
+      "subsession_id": "90878997",
+      "strength_of_field": 4455.0,
       "splits_sampled": 5,
       "top_3": [
         "Corvette",
-        "BMW M4",
-        "Mercedes"
+        "Ferrari",
+        "BMW M4"
       ],
       "scores": {
-        "Corvette": 115.3,
-        "BMW M4": 24.3,
-        "Mercedes": 24.1,
-        "McLaren": 24.0,
-        "Ferrari": 16.8,
-        "Audi": 10.5,
-        "Porsche": 6.3,
-        "Lamborghini": 3.1,
-        "Aston": 2.1,
-        "Ford": 1.1
+        "Corvette": 146.1,
+        "Ferrari": 32.5,
+        "BMW M4": 28.2,
+        "McLaren": 27.9,
+        "Mercedes": 19.1,
+        "Lamborghini": 8.8,
+        "Porsche": 5.2,
+        "Ford": 3.0,
+        "Acura": 3.0
       },
-      "last_seen_at": "2026-12-20T09:01:14.379749+00:00",
+      "last_seen_at": "2026-12-20T11:01:09.895389+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -47,7 +46,7 @@
         "Lamborghini": 1.8,
         "Audi": 1.2
       },
-      "last_seen_at": "2026-12-20T10:01:07.469102+00:00",
+      "last_seen_at": "2026-12-20T11:01:09.895389+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -73,7 +72,7 @@
         "Ford": 3.8,
         "Aston": 0.5
       },
-      "last_seen_at": "2026-12-20T10:01:07.469102+00:00",
+      "last_seen_at": "2026-12-20T11:01:09.895389+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -95,7 +94,7 @@
         "Ford": 2.6,
         "Lamborghini": 1.7
       },
-      "last_seen_at": "2026-12-20T10:01:07.469102+00:00",
+      "last_seen_at": "2026-12-20T11:01:09.895389+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -120,7 +119,7 @@
         "Acura": 2.5,
         "Aston": 1.8
       },
-      "last_seen_at": "2026-12-20T10:01:07.469102+00:00",
+      "last_seen_at": "2026-12-20T11:01:09.895389+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
