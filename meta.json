@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T05:01:15.008516+00:00",
+  "updated_at": "2026-12-21T06:01:15.057942+00:00",
   "series": {
     "gt3-fixed": {
       "season_name": "GT3 Challenge Fixed by Fanatec - 2027 Season 1",
@@ -141,26 +141,27 @@
     },
     "gt3-sprint": {
       "season_name": "GT Sprint Series by Simucube - 2027 Season 1",
-      "subsession_id": "90891276",
-      "strength_of_field": 4747.0,
+      "subsession_id": "90900582",
+      "strength_of_field": 2885.0,
       "splits_sampled": 5,
       "top_3": [
         "Corvette",
-        "Acura",
+        "McLaren",
         "Ferrari"
       ],
       "scores": {
-        "Corvette": 167.0,
-        "Acura": 74.1,
-        "Ferrari": 48.3,
-        "BMW M4": 37.8,
-        "McLaren": 27.9,
-        "Mercedes": 16.4,
-        "Porsche": 7.6,
-        "Audi": 7.1,
-        "Lamborghini": 3.0
+        "Corvette": 73.5,
+        "McLaren": 39.7,
+        "Ferrari": 29.0,
+        "Porsche": 18.2,
+        "Mercedes": 17.2,
+        "BMW M4": 11.4,
+        "Acura": 6.9,
+        "Ford": 5.1,
+        "Lamborghini": 3.4,
+        "Audi": 0.8
       },
-      "last_seen_at": "2026-12-20T21:01:23.516896+00:00",
+      "last_seen_at": "2026-12-21T06:01:15.057942+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     }
