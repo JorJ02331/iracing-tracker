@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T10:01:20.959934+00:00",
+  "updated_at": "2026-12-23T10:03:58.478131+00:00",
   "series": {
     "gt3-fixed": {
       "season_name": "GT3 Challenge Fixed by Fanatec - 2027 Season 1",
@@ -22,7 +22,7 @@
         "Ford": 5.1,
         "Aston": 1.8
       },
-      "last_seen_at": "2026-12-23T10:01:20.959934+00:00",
+      "last_seen_at": "2026-12-23T10:03:58.478131+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -46,7 +46,7 @@
         "Mercedes": 6.0,
         "Acura": 0.7
       },
-      "last_seen_at": "2026-12-23T10:01:20.959934+00:00",
+      "last_seen_at": "2026-12-23T10:03:58.478131+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -71,7 +71,7 @@
         "Lamborghini": 2.9,
         "Aston": 0.6
       },
-      "last_seen_at": "2026-12-23T10:01:20.959934+00:00",
+      "last_seen_at": "2026-12-23T10:03:58.478131+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -82,21 +82,22 @@
       "splits_sampled": 5,
       "top_3": [
         "Corvette",
-        "BMW M4",
-        "Mercedes"
+        "Ferrari",
+        "BMW M4"
       ],
       "scores": {
-        "Corvette": 90.8,
-        "BMW M4": 26.3,
-        "Mercedes": 24.9,
-        "Ferrari": 18.9,
-        "McLaren": 16.2,
-        "Porsche": 13.3,
+        "Corvette": 64.6,
+        "Ferrari": 21.9,
+        "BMW M4": 19.3,
+        "Mercedes": 17.5,
+        "Porsche": 16.8,
+        "McLaren": 10.8,
+        "Lamborghini": 9.8,
         "Aston": 9.7,
-        "Lamborghini": 9.2,
-        "Ford": 1.5
+        "Audi": 1.0,
+        "Acura": 0.5
       },
-      "last_seen_at": "2026-12-23T10:01:20.959934+00:00",
+      "last_seen_at": "2026-12-23T10:03:58.478131+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -119,7 +120,7 @@
         "Lamborghini": 1.5,
         "Mercedes": 1.5
       },
-      "last_seen_at": "2026-12-23T10:01:20.959934+00:00",
+      "last_seen_at": "2026-12-23T10:03:58.478131+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -159,7 +160,7 @@
         "Acura": 3.7,
         "Ford": 3.5
       },
-      "last_seen_at": "2026-12-23T10:01:20.959934+00:00",
+      "last_seen_at": "2026-12-23T10:03:58.478131+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     }
