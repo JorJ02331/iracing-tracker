@@ -1,28 +1,27 @@
 {
-  "updated_at": "2026-12-23T17:20:02.384731+00:00",
+  "updated_at": "2026-12-23T18:01:24.331288+00:00",
   "series": {
     "gt3-fixed": {
       "season_name": "GT3 Challenge Fixed by Fanatec - 2027 Season 1",
-      "subsession_id": "90959252",
-      "strength_of_field": 5954.0,
+      "subsession_id": "90961246",
+      "strength_of_field": 6678.0,
       "splits_sampled": 5,
       "top_3": [
         "Corvette",
-        "McLaren",
+        "Ferrari",
         "BMW M4"
       ],
       "scores": {
-        "Corvette": 241.4,
-        "McLaren": 30.5,
-        "BMW M4": 29.9,
-        "Mercedes": 19.7,
-        "Ferrari": 18.7,
-        "Aston": 2.5,
-        "Acura": 2.0,
-        "Lamborghini": 1.4,
-        "Porsche": 1.4
+        "Corvette": 314.6,
+        "Ferrari": 23.2,
+        "BMW M4": 21.3,
+        "McLaren": 18.4,
+        "Mercedes": 13.6,
+        "Lamborghini": 5.0,
+        "Audi": 2.8,
+        "Acura": 1.8
       },
-      "last_seen_at": "2026-12-23T17:01:20.709990+00:00",
+      "last_seen_at": "2026-12-23T18:01:24.331288+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -54,26 +53,27 @@
     },
     "gt3-ap": {
       "season_name": "GT3 Regional Tour by SensitHaptics-Asia Pacific - 2027 Season 1",
-      "subsession_id": "90959816",
-      "strength_of_field": 3143.0,
-      "splits_sampled": 3,
+      "subsession_id": "90960805",
+      "strength_of_field": 3215.0,
+      "splits_sampled": 4,
       "top_3": [
         "Corvette",
         "McLaren",
         "Mercedes"
       ],
       "scores": {
-        "Corvette": 54.3,
-        "McLaren": 19.0,
-        "Mercedes": 8.0,
-        "Ferrari": 6.2,
-        "Porsche": 5.9,
-        "BMW M4": 4.4,
-        "Aston": 4.2,
-        "Acura": 2.8,
-        "Lamborghini": 1.1
+        "Corvette": 50.0,
+        "McLaren": 23.8,
+        "Mercedes": 16.8,
+        "Porsche": 13.4,
+        "Ferrari": 12.9,
+        "BMW M4": 8.2,
+        "Acura": 4.1,
+        "Audi": 3.6,
+        "Lamborghini": 2.4,
+        "Aston": 1.5
       },
-      "last_seen_at": "2026-12-23T17:01:20.709990+00:00",
+      "last_seen_at": "2026-12-23T18:01:24.331288+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
