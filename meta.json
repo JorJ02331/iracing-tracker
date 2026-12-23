@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T06:01:23.971953+00:00",
+  "updated_at": "2026-12-23T07:01:26.265434+00:00",
   "series": {
     "gt3-fixed": {
       "season_name": "GT3 Challenge Fixed by Fanatec - 2027 Season 1",
@@ -22,7 +22,7 @@
         "Ford": 2.6,
         "Audi": 0.9
       },
-      "last_seen_at": "2026-12-23T06:01:23.971953+00:00",
+      "last_seen_at": "2026-12-23T07:01:26.265434+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
