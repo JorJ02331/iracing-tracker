@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T13:49:38.136537+00:00",
+  "updated_at": "2026-12-25T14:01:12.056695+00:00",
   "series": {
     "gt3-fixed": {
       "season_name": "GT3 Challenge Fixed by Fanatec - 2027 Season 1",
@@ -47,7 +47,7 @@
         "Ford": 1.0,
         "Lamborghini": 0.9
       },
-      "last_seen_at": "2026-12-25T13:49:38.136537+00:00",
+      "last_seen_at": "2026-12-25T14:01:12.056695+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -71,7 +71,7 @@
         "Mercedes": 5.0,
         "Ford": 1.1
       },
-      "last_seen_at": "2026-12-25T13:49:38.136537+00:00",
+      "last_seen_at": "2026-12-25T14:01:12.056695+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -96,7 +96,7 @@
         "Ford": 4.8,
         "Audi": 2.6
       },
-      "last_seen_at": "2026-12-25T13:49:38.136537+00:00",
+      "last_seen_at": "2026-12-25T14:01:12.056695+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -142,7 +142,7 @@
         "Porsche": 2.3,
         "Ford": 1.2
       },
-      "last_seen_at": "2026-12-25T13:49:38.136537+00:00",
+      "last_seen_at": "2026-12-25T14:01:12.056695+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -167,7 +167,7 @@
         "Lamborghini": 2.7,
         "Acura": 1.5
       },
-      "last_seen_at": "2026-12-25T13:49:38.136537+00:00",
+      "last_seen_at": "2026-12-25T14:01:12.056695+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     }
