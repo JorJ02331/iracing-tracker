@@ -1,54 +1,50 @@
 {
-  "updated_at": "2026-12-25T04:01:19.498531+00:00",
+  "updated_at": "2026-12-25T05:01:22.088227+00:00",
   "series": {
     "gt3-fixed": {
       "season_name": "GT3 Challenge Fixed by Fanatec - 2027 Season 1",
-      "subsession_id": "90994201",
-      "strength_of_field": 3449.0,
+      "subsession_id": "90996039",
+      "strength_of_field": 3714.0,
       "splits_sampled": 5,
       "top_3": [
         "Corvette",
-        "BMW M4",
-        "Ferrari"
+        "McLaren",
+        "BMW M4"
       ],
       "scores": {
-        "Corvette": 111.4,
-        "BMW M4": 31.3,
-        "Ferrari": 12.6,
-        "Lamborghini": 11.5,
-        "McLaren": 10.0,
-        "Ford": 9.6,
-        "Mercedes": 7.6,
-        "Porsche": 6.0,
-        "Audi": 3.5
+        "Corvette": 90.2,
+        "McLaren": 33.7,
+        "BMW M4": 30.7,
+        "Mercedes": 24.0,
+        "Ferrari": 16.2,
+        "Lamborghini": 10.4,
+        "Porsche": 4.1,
+        "Ford": 4.0
       },
-      "last_seen_at": "2026-12-25T03:01:14.236371+00:00",
+      "last_seen_at": "2026-12-25T05:01:22.088227+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
     "gt3-am": {
       "season_name": "GT3 Regional Tour by SensitHaptics - Americas - 2027 Season 1",
-      "subsession_id": "90994610",
-      "strength_of_field": 3535.0,
-      "splits_sampled": 5,
+      "subsession_id": "90996477",
+      "strength_of_field": 1981.0,
+      "splits_sampled": 1,
       "top_3": [
         "BMW M4",
         "Corvette",
-        "Mercedes"
+        "Audi"
       ],
       "scores": {
-        "BMW M4": 88.0,
-        "Corvette": 21.4,
-        "Mercedes": 12.4,
-        "Ferrari": 9.1,
-        "Porsche": 9.0,
-        "McLaren": 8.4,
-        "Ford": 7.8,
-        "Aston": 7.6,
-        "Lamborghini": 5.7,
-        "Acura": 4.8
+        "BMW M4": 19.8,
+        "Corvette": 9.9,
+        "Audi": 3.0,
+        "Ferrari": 2.0,
+        "Aston": 1.0,
+        "Lamborghini": 1.0,
+        "Porsche": 1.0
       },
-      "last_seen_at": "2026-12-25T03:01:14.236371+00:00",
+      "last_seen_at": "2026-12-25T05:01:22.088227+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
