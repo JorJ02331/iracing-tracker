@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T23:01:17.382250+00:00",
+  "updated_at": "2026-12-27T00:01:31.551970+00:00",
   "series": {
     "gt3-fixed": {
       "season_name": "GT3 Challenge Fixed by Fanatec - 2027 Season 1",
@@ -27,21 +27,16 @@
     },
     "gt3-am": {
       "season_name": "GT3 Regional Tour by SensitHaptics - Americas - 2027 Season 1",
-      "subsession_id": "91036809",
-      "strength_of_field": 4269.0,
-      "splits_sampled": 2,
+      "subsession_id": "91037993",
+      "strength_of_field": 5537.0,
+      "splits_sampled": 1,
       "top_3": [
-        "BMW M4",
-        "Corvette",
-        "Ferrari"
+        "BMW M4"
       ],
       "scores": {
-        "BMW M4": 113.5,
-        "Corvette": 10.5,
-        "Ferrari": 4.8,
-        "Mercedes": 1.2
+        "BMW M4": 105.2
       },
-      "last_seen_at": "2026-12-26T23:01:17.382250+00:00",
+      "last_seen_at": "2026-12-27T00:01:31.551970+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
