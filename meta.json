@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-27T08:01:33.141344+00:00",
+  "updated_at": "2026-12-27T08:50:58.411684+00:00",
   "series": {
     "gt3-fixed": {
       "season_name": "GT3 Challenge Fixed by Fanatec - 2027 Season 1",
-      "subsession_id": "91045243",
-      "strength_of_field": 4719.0,
+      "subsession_id": "91047052",
+      "strength_of_field": 3523.0,
       "splits_sampled": 5,
       "top_3": [
         "Corvette",
@@ -12,16 +12,15 @@
         "McLaren"
       ],
       "scores": {
-        "Corvette": 141.7,
-        "BMW M4": 33.8,
-        "McLaren": 29.2,
-        "Ferrari": 22.8,
-        "Mercedes": 20.1,
-        "Ford": 10.0,
-        "Porsche": 3.0,
-        "Lamborghini": 2.8
+        "Corvette": 94.7,
+        "BMW M4": 29.6,
+        "McLaren": 28.9,
+        "Mercedes": 21.4,
+        "Ferrari": 16.4,
+        "Ford": 3.5,
+        "Porsche": 2.6
       },
-      "last_seen_at": "2026-12-27T07:01:16.035049+00:00",
+      "last_seen_at": "2026-12-27T08:50:58.411684+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -47,7 +46,7 @@
         "Acura": 1.2,
         "Audi": 0.8
       },
-      "last_seen_at": "2026-12-27T08:01:33.141344+00:00",
+      "last_seen_at": "2026-12-27T08:50:58.411684+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -70,7 +69,7 @@
         "Corvette": 1.5,
         "Ford": 0.8
       },
-      "last_seen_at": "2026-12-27T08:01:33.141344+00:00",
+      "last_seen_at": "2026-12-27T08:50:58.411684+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -96,30 +95,26 @@
         "Aston": 1.6,
         "Audi": 0.6
       },
-      "last_seen_at": "2026-12-27T08:01:33.141344+00:00",
+      "last_seen_at": "2026-12-27T08:50:58.411684+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
     "imsa-open": {
       "season_name": "IMSA iRacing Series by GO Fast - 2027 Season 1",
-      "subsession_id": "91044781",
-      "strength_of_field": 1920.0,
+      "subsession_id": "91046658",
+      "strength_of_field": 2031.0,
       "splits_sampled": 1,
       "top_3": [
-        "Mercedes",
         "Lamborghini",
-        "BMW M4"
+        "BMW M4",
+        "Ferrari"
       ],
       "scores": {
-        "Mercedes": 10.6,
-        "Lamborghini": 8.6,
-        "BMW M4": 3.8,
-        "Porsche": 1.9,
-        "McLaren": 1.9,
-        "Corvette": 1.9,
-        "Ferrari": 1.0
+        "Lamborghini": 14.2,
+        "BMW M4": 6.1,
+        "Ferrari": 2.0
       },
-      "last_seen_at": "2026-12-27T06:01:19.671521+00:00",
+      "last_seen_at": "2026-12-27T08:50:58.411684+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
