@@ -1,51 +1,47 @@
 {
-  "updated_at": "2026-12-29T18:01:17.449418+00:00",
+  "updated_at": "2026-12-29T18:50:50.268920+00:00",
   "series": {
     "gt3-fixed": {
       "season_name": "GT3 Challenge Fixed by Fanatec - 2027 Season 1",
-      "subsession_id": "91104304",
-      "strength_of_field": 5181.0,
+      "subsession_id": "91106375",
+      "strength_of_field": 4918.0,
       "splits_sampled": 5,
       "top_3": [
         "Corvette",
         "Ferrari",
-        "McLaren"
+        "BMW M4"
       ],
       "scores": {
-        "Corvette": 116.6,
-        "Ferrari": 86.4,
-        "McLaren": 16.6,
-        "BMW M4": 12.2,
-        "Mercedes": 11.2,
-        "Aston": 4.5,
-        "Lamborghini": 4.5,
-        "Ford": 3.2,
-        "Porsche": 2.3,
-        "Acura": 1.8
+        "Corvette": 136.2,
+        "Ferrari": 43.9,
+        "BMW M4": 28.4,
+        "Mercedes": 22.0,
+        "Lamborghini": 11.9,
+        "McLaren": 9.5,
+        "Porsche": 5.0,
+        "Aston": 4.6,
+        "Ford": 1.6
       },
-      "last_seen_at": "2026-12-29T17:01:20.182799+00:00",
+      "last_seen_at": "2026-12-29T18:50:50.268920+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
     "gt3-am": {
       "season_name": "GT3 Regional Tour by SensitHaptics - Americas - 2027 Season 1",
-      "subsession_id": "91105977",
-      "strength_of_field": 946.0,
+      "subsession_id": "91107036",
+      "strength_of_field": 3493.0,
       "splits_sampled": 1,
       "top_3": [
-        "Porsche",
-        "Ferrari",
-        "Corvette"
+        "Audi",
+        "Corvette",
+        "McLaren"
       ],
       "scores": {
-        "Porsche": 7.5,
-        "Ferrari": 4.5,
-        "Corvette": 3.5,
-        "BMW M4": 1.5,
-        "Lamborghini": 1.5,
-        "Ford": 0.5
+        "Audi": 40.2,
+        "Corvette": 21.0,
+        "McLaren": 3.5
       },
-      "last_seen_at": "2026-12-29T18:01:17.449418+00:00",
+      "last_seen_at": "2026-12-29T18:50:50.268920+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
