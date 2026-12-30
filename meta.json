@@ -1,105 +1,103 @@
 {
-  "updated_at": "2026-12-30T03:01:20.291206+00:00",
+  "updated_at": "2026-12-30T04:01:16.576617+00:00",
   "series": {
     "gt3-fixed": {
       "season_name": "GT3 Challenge Fixed by Fanatec - 2027 Season 1",
-      "subsession_id": "91113281",
-      "strength_of_field": 3291.0,
-      "splits_sampled": 5,
+      "subsession_id": "91118229",
+      "strength_of_field": 2691.0,
+      "splits_sampled": 4,
       "top_3": [
         "Corvette",
-        "BMW M4",
-        "Mercedes"
+        "Mercedes",
+        "Ferrari"
       ],
       "scores": {
-        "Corvette": 47.9,
-        "BMW M4": 40.9,
-        "Mercedes": 21.7,
-        "Ferrari": 18.6,
-        "Lamborghini": 15.7,
-        "McLaren": 14.6,
-        "Porsche": 13.7,
-        "Acura": 3.5,
-        "Audi": 2.6,
-        "Ford": 1.8
+        "Corvette": 38.8,
+        "Mercedes": 23.6,
+        "Ferrari": 22.2,
+        "McLaren": 16.5,
+        "Porsche": 11.2,
+        "BMW M4": 8.2,
+        "Lamborghini": 5.9
       },
-      "last_seen_at": "2026-12-30T01:01:18.664063+00:00",
+      "last_seen_at": "2026-12-30T04:01:16.576617+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
     "gt3-am": {
       "season_name": "GT3 Regional Tour by SensitHaptics - Americas - 2027 Season 1",
-      "subsession_id": "91116511",
-      "strength_of_field": 4424.0,
+      "subsession_id": "91117763",
+      "strength_of_field": 4292.0,
       "splits_sampled": 5,
       "top_3": [
         "Corvette",
         "Audi",
-        "BMW M4"
+        "Lamborghini"
       ],
       "scores": {
-        "Corvette": 82.0,
-        "Audi": 64.3,
-        "BMW M4": 12.3,
-        "Ferrari": 10.6,
-        "Porsche": 9.7,
-        "Mercedes": 7.7,
-        "Lamborghini": 7.4,
-        "McLaren": 7.3,
-        "Ford": 7.0,
-        "Acura": 2.2
+        "Corvette": 84.7,
+        "Audi": 51.0,
+        "Lamborghini": 20.3,
+        "BMW M4": 17.9,
+        "Mercedes": 14.9,
+        "Porsche": 10.9,
+        "Ferrari": 7.6,
+        "McLaren": 7.5,
+        "Aston": 3.8,
+        "Ford": 2.8
       },
-      "last_seen_at": "2026-12-30T03:01:20.291206+00:00",
+      "last_seen_at": "2026-12-30T04:01:16.576617+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
     "gt3-ap": {
       "season_name": "GT3 Regional Tour by SensitHaptics-Asia Pacific - 2027 Season 1",
-      "subsession_id": "91116509",
-      "strength_of_field": 2196.0,
-      "splits_sampled": 2,
+      "subsession_id": "91117759",
+      "strength_of_field": 3268.0,
+      "splits_sampled": 4,
       "top_3": [
         "Corvette",
         "Ferrari",
-        "Porsche"
+        "BMW M4"
       ],
       "scores": {
-        "Corvette": 25.1,
-        "Ferrari": 17.4,
-        "Porsche": 6.2,
-        "Mercedes": 4.7,
-        "McLaren": 3.9,
-        "BMW M4": 3.4,
-        "Lamborghini": 1.9,
-        "Acura": 1.1
+        "Corvette": 84.4,
+        "Ferrari": 19.5,
+        "BMW M4": 11.8,
+        "Mercedes": 9.1,
+        "Porsche": 8.7,
+        "McLaren": 6.7,
+        "Acura": 2.6,
+        "Lamborghini": 1.0,
+        "Ford": 0.5
       },
-      "last_seen_at": "2026-12-30T03:01:20.291206+00:00",
+      "last_seen_at": "2026-12-30T04:01:16.576617+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
     "gt3-eu": {
       "season_name": "GT3 Regional Tour by SensitHaptics - Europe - 2027 Season 1",
-      "subsession_id": "91116517",
-      "strength_of_field": 3945.0,
-      "splits_sampled": 4,
+      "subsession_id": "91117769",
+      "strength_of_field": 3885.0,
+      "splits_sampled": 3,
       "top_3": [
         "Corvette",
         "Mercedes",
-        "McLaren"
+        "Lamborghini"
       ],
       "scores": {
-        "Corvette": 72.1,
-        "Mercedes": 33.0,
-        "McLaren": 19.1,
-        "BMW M4": 11.6,
-        "Ferrari": 10.0,
-        "Lamborghini": 7.8,
-        "Porsche": 4.0,
-        "Audi": 0.8,
-        "Acura": 0.8,
-        "Aston": 0.5
+        "Corvette": 64.7,
+        "Mercedes": 19.9,
+        "Lamborghini": 9.5,
+        "Audi": 6.2,
+        "McLaren": 5.8,
+        "BMW M4": 5.0,
+        "Ferrari": 4.1,
+        "Aston": 3.1,
+        "Porsche": 2.3,
+        "Ford": 0.6
       },
-      "last_seen_at": "2026-12-30T03:01:20.291206+00:00",
+      "last_seen_at": "2026-12-30T04:01:16.576617+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
