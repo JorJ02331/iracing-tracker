@@ -1,28 +1,27 @@
 {
-  "updated_at": "2026-12-30T22:01:13.916283+00:00",
+  "updated_at": "2026-12-30T22:06:26.323855+00:00",
   "series": {
     "gt3-fixed": {
       "season_name": "GT3 Challenge Fixed by Fanatec - 2027 Season 1",
-      "subsession_id": "91131391",
-      "strength_of_field": 4129.0,
+      "subsession_id": "91135944",
+      "strength_of_field": 4107.0,
       "splits_sampled": 5,
       "top_3": [
         "Corvette",
-        "Ferrari",
-        "Mercedes"
+        "Mercedes",
+        "McLaren"
       ],
       "scores": {
-        "Corvette": 91.0,
-        "Ferrari": 70.1,
-        "Mercedes": 16.4,
-        "BMW M4": 14.0,
-        "McLaren": 10.8,
-        "Lamborghini": 8.7,
-        "Porsche": 5.4,
-        "Acura": 1.7,
-        "Audi": 1.0
+        "Corvette": 104.3,
+        "Mercedes": 37.9,
+        "McLaren": 26.4,
+        "Ferrari": 26.4,
+        "BMW M4": 24.0,
+        "Lamborghini": 13.2,
+        "Porsche": 6.2,
+        "Ford": 0.9
       },
-      "last_seen_at": "2026-12-30T19:01:20.630519+00:00",
+      "last_seen_at": "2026-12-30T22:06:26.323855+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
