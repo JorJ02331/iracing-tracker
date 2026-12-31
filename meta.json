@@ -1,28 +1,28 @@
 {
-  "updated_at": "2026-12-31T08:01:17.431911+00:00",
+  "updated_at": "2026-12-31T09:01:21.665589+00:00",
   "series": {
     "gt3-fixed": {
       "season_name": "GT3 Challenge Fixed by Fanatec - 2027 Season 1",
-      "subsession_id": "91145299",
-      "strength_of_field": 2597.0,
-      "splits_sampled": 3,
+      "subsession_id": "91147030",
+      "strength_of_field": 2801.0,
+      "splits_sampled": 2,
       "top_3": [
         "Corvette",
         "BMW M4",
-        "McLaren"
+        "Ferrari"
       ],
       "scores": {
-        "Corvette": 38.3,
-        "BMW M4": 11.7,
-        "McLaren": 10.5,
-        "Mercedes": 5.8,
-        "Lamborghini": 5.1,
-        "Ferrari": 4.0,
-        "Audi": 3.9,
-        "Ford": 3.3,
-        "Aston": 1.5
+        "Corvette": 42.8,
+        "BMW M4": 7.7,
+        "Ferrari": 6.0,
+        "McLaren": 5.8,
+        "Porsche": 5.6,
+        "Lamborghini": 3.0,
+        "Mercedes": 2.6,
+        "Aston": 1.2,
+        "Ford": 1.2
       },
-      "last_seen_at": "2026-12-31T07:01:23.972434+00:00",
+      "last_seen_at": "2026-12-31T09:01:21.665589+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -47,7 +47,7 @@
         "Ford": 1.1,
         "Lamborghini": 1.1
       },
-      "last_seen_at": "2026-12-31T08:01:17.431911+00:00",
+      "last_seen_at": "2026-12-31T09:01:21.665589+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -70,7 +70,7 @@
         "Lamborghini": 4.8,
         "McLaren": 1.6
       },
-      "last_seen_at": "2026-12-31T08:01:17.431911+00:00",
+      "last_seen_at": "2026-12-31T09:01:21.665589+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -94,30 +94,26 @@
         "Mercedes": 2.8,
         "Ford": 1.3
       },
-      "last_seen_at": "2026-12-31T08:01:17.431911+00:00",
+      "last_seen_at": "2026-12-31T09:01:21.665589+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
     "imsa-open": {
       "season_name": "IMSA iRacing Series by GO Fast - 2027 Season 1",
-      "subsession_id": "91137795",
-      "strength_of_field": 3618.0,
-      "splits_sampled": 2,
+      "subsession_id": "91146640",
+      "strength_of_field": 1737.0,
+      "splits_sampled": 1,
       "top_3": [
-        "Lamborghini",
-        "Porsche",
-        "Ferrari"
+        "Corvette",
+        "Ferrari",
+        "Porsche"
       ],
       "scores": {
-        "Lamborghini": 48.8,
-        "Porsche": 27.1,
-        "Ferrari": 17.2,
-        "BMW M4": 9.0,
-        "Corvette": 3.6,
-        "McLaren": 3.6,
-        "Mercedes": 0.9
+        "Corvette": 10.4,
+        "Ferrari": 2.6,
+        "Porsche": 0.9
       },
-      "last_seen_at": "2026-12-31T00:01:20.560494+00:00",
+      "last_seen_at": "2026-12-31T09:01:21.665589+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
