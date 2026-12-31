@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T18:47:40.636878+00:00",
+  "updated_at": "2026-12-31T19:01:20.026375+00:00",
   "series": {
     "gt3-fixed": {
       "season_name": "GT3 Challenge Fixed by Fanatec - 2027 Season 1",
@@ -21,7 +21,7 @@
         "Porsche": 8.0,
         "Ford": 1.5
       },
-      "last_seen_at": "2026-12-31T18:47:40.636878+00:00",
+      "last_seen_at": "2026-12-31T19:01:20.026375+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -40,7 +40,7 @@
         "Corvette": 22.5,
         "Ferrari": 3.5
       },
-      "last_seen_at": "2026-12-31T18:47:40.636878+00:00",
+      "last_seen_at": "2026-12-31T19:01:20.026375+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
