@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T08:22:44.107439+00:00",
+  "updated_at": "2027-01-01T09:01:32.844038+00:00",
   "series": {
     "gt3-fixed": {
       "season_name": "GT3 Challenge Fixed by Fanatec - 2027 Season 1",
@@ -22,7 +22,7 @@
         "Lamborghini": 1.1,
         "Acura": 0.5
       },
-      "last_seen_at": "2027-01-01T08:22:44.107439+00:00",
+      "last_seen_at": "2027-01-01T09:01:32.844038+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -30,25 +30,25 @@
       "season_name": "GT3 Regional Tour by SensitHaptics - Americas - 2027 Season 1",
       "subsession_id": "91169780",
       "strength_of_field": 2749.0,
-      "splits_sampled": 2,
+      "splits_sampled": 3,
       "top_3": [
         "Audi",
-        "Mercedes",
-        "Lamborghini"
+        "Corvette",
+        "Mercedes"
       ],
       "scores": {
-        "Audi": 32.7,
-        "Mercedes": 10.7,
-        "Lamborghini": 8.0,
-        "Corvette": 6.6,
+        "Audi": 36.4,
+        "Corvette": 23.3,
+        "Mercedes": 15.4,
+        "Lamborghini": 9.0,
+        "Porsche": 6.4,
+        "Ford": 5.9,
         "BMW M4": 5.5,
-        "Ford": 3.1,
-        "Ferrari": 2.7,
-        "Porsche": 1.7,
-        "Aston": 1.4,
-        "McLaren": 1.2
+        "Ferrari": 4.6,
+        "McLaren": 2.1,
+        "Aston": 1.4
       },
-      "last_seen_at": "2027-01-01T08:22:44.107439+00:00",
+      "last_seen_at": "2027-01-01T09:01:32.844038+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -72,7 +72,7 @@
         "Aston": 2.5,
         "Lamborghini": 0.5
       },
-      "last_seen_at": "2027-01-01T08:22:44.107439+00:00",
+      "last_seen_at": "2027-01-01T09:01:32.844038+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -94,7 +94,7 @@
         "McLaren": 1.0,
         "Lamborghini": 1.0
       },
-      "last_seen_at": "2027-01-01T08:22:44.107439+00:00",
+      "last_seen_at": "2027-01-01T09:01:32.844038+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -113,7 +113,7 @@
         "McLaren": 5.8,
         "Lamborghini": 1.2
       },
-      "last_seen_at": "2027-01-01T08:22:44.107439+00:00",
+      "last_seen_at": "2027-01-01T09:01:32.844038+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
