@@ -1,119 +1,120 @@
 {
-  "updated_at": "2027-01-01T09:01:32.844038+00:00",
+  "updated_at": "2027-01-01T10:01:10.946498+00:00",
   "series": {
     "gt3-fixed": {
       "season_name": "GT3 Challenge Fixed by Fanatec - 2027 Season 1",
-      "subsession_id": "91170259",
-      "strength_of_field": 2170.0,
+      "subsession_id": "91171823",
+      "strength_of_field": 2258.0,
       "splits_sampled": 2,
       "top_3": [
         "Ferrari",
-        "Corvette",
-        "Mercedes"
+        "Porsche",
+        "McLaren"
       ],
       "scores": {
-        "Ferrari": 20.6,
-        "Corvette": 10.3,
-        "Mercedes": 9.8,
-        "McLaren": 7.1,
-        "Porsche": 3.8,
-        "BMW M4": 2.7,
-        "Ford": 2.2,
-        "Lamborghini": 1.1,
-        "Acura": 0.5
+        "Ferrari": 16.4,
+        "Porsche": 11.3,
+        "McLaren": 8.2,
+        "Corvette": 5.8,
+        "BMW M4": 4.6,
+        "Aston": 3.6,
+        "Audi": 3.4,
+        "Lamborghini": 3.4,
+        "Mercedes": 2.9,
+        "Acura": 1.2
       },
-      "last_seen_at": "2027-01-01T09:01:32.844038+00:00",
+      "last_seen_at": "2027-01-01T10:01:10.946498+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
     "gt3-am": {
       "season_name": "GT3 Regional Tour by SensitHaptics - Americas - 2027 Season 1",
-      "subsession_id": "91169780",
-      "strength_of_field": 2749.0,
-      "splits_sampled": 3,
+      "subsession_id": "91171369",
+      "strength_of_field": 2510.0,
+      "splits_sampled": 2,
       "top_3": [
         "Audi",
         "Corvette",
-        "Mercedes"
+        "Porsche"
       ],
       "scores": {
-        "Audi": 36.4,
-        "Corvette": 23.3,
-        "Mercedes": 15.4,
-        "Lamborghini": 9.0,
-        "Porsche": 6.4,
-        "Ford": 5.9,
-        "BMW M4": 5.5,
-        "Ferrari": 4.6,
-        "McLaren": 2.1,
-        "Aston": 1.4
+        "Audi": 27.6,
+        "Corvette": 26.8,
+        "Porsche": 7.2,
+        "Ferrari": 6.9,
+        "Mercedes": 4.7,
+        "Ford": 4.0,
+        "Lamborghini": 3.4,
+        "McLaren": 2.2
       },
-      "last_seen_at": "2027-01-01T09:01:32.844038+00:00",
+      "last_seen_at": "2027-01-01T10:01:10.946498+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
     "gt3-ap": {
       "season_name": "GT3 Regional Tour by SensitHaptics-Asia Pacific - 2027 Season 1",
-      "subsession_id": "91169772",
-      "strength_of_field": 3313.0,
-      "splits_sampled": 3,
+      "subsession_id": "91170587",
+      "strength_of_field": 3117.0,
+      "splits_sampled": 5,
       "top_3": [
         "Corvette",
-        "BMW M4",
-        "Mercedes"
+        "Mercedes",
+        "Ferrari"
       ],
       "scores": {
-        "Corvette": 54.8,
-        "BMW M4": 17.6,
-        "Mercedes": 11.2,
-        "Ferrari": 8.1,
-        "McLaren": 6.2,
-        "Porsche": 2.8,
-        "Aston": 2.5,
-        "Lamborghini": 0.5
+        "Corvette": 100.8,
+        "Mercedes": 23.1,
+        "Ferrari": 18.5,
+        "Porsche": 14.6,
+        "McLaren": 9.6,
+        "BMW M4": 6.5
       },
-      "last_seen_at": "2027-01-01T09:01:32.844038+00:00",
+      "last_seen_at": "2027-01-01T10:01:10.946498+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
     "gt3-eu": {
       "season_name": "GT3 Regional Tour by SensitHaptics - Europe - 2027 Season 1",
-      "subsession_id": "91169783",
-      "strength_of_field": 2525.0,
-      "splits_sampled": 2,
+      "subsession_id": "91170591",
+      "strength_of_field": 2644.0,
+      "splits_sampled": 5,
       "top_3": [
         "Corvette",
-        "Porsche",
+        "McLaren",
         "BMW M4"
       ],
       "scores": {
-        "Corvette": 34.4,
-        "Porsche": 7.6,
-        "BMW M4": 6.9,
-        "Ferrari": 5.8,
-        "McLaren": 1.0,
-        "Lamborghini": 1.0
+        "Corvette": 78.5,
+        "McLaren": 20.4,
+        "BMW M4": 13.6,
+        "Porsche": 12.2,
+        "Ferrari": 11.2,
+        "Mercedes": 9.7,
+        "Ford": 7.0,
+        "Aston": 3.7,
+        "Audi": 3.7,
+        "Lamborghini": 2.6
       },
-      "last_seen_at": "2027-01-01T09:01:32.844038+00:00",
+      "last_seen_at": "2027-01-01T10:01:10.946498+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
     "imsa-open": {
       "season_name": "IMSA iRacing Series by GO Fast - 2027 Season 1",
-      "subsession_id": "91169785",
-      "strength_of_field": 2311.0,
+      "subsession_id": "91171373",
+      "strength_of_field": 2663.0,
       "splits_sampled": 1,
       "top_3": [
-        "Corvette",
-        "McLaren",
-        "Lamborghini"
+        "Lamborghini",
+        "Ferrari",
+        "McLaren"
       ],
       "scores": {
-        "Corvette": 13.9,
-        "McLaren": 5.8,
-        "Lamborghini": 1.2
+        "Lamborghini": 22.6,
+        "Ferrari": 9.3,
+        "McLaren": 2.7
       },
-      "last_seen_at": "2027-01-01T09:01:32.844038+00:00",
+      "last_seen_at": "2027-01-01T10:01:10.946498+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -136,27 +137,23 @@
     },
     "gt3-sprint": {
       "season_name": "GT Sprint Series by Simucube - 2027 Season 1",
-      "subsession_id": "91167394",
-      "strength_of_field": 2204.0,
-      "splits_sampled": 2,
+      "subsession_id": "91170865",
+      "strength_of_field": 2123.0,
+      "splits_sampled": 1,
       "top_3": [
         "Ferrari",
         "BMW M4",
-        "Corvette"
+        "Porsche"
       ],
       "scores": {
-        "Ferrari": 18.2,
-        "BMW M4": 12.7,
-        "Corvette": 10.9,
-        "McLaren": 9.9,
-        "Lamborghini": 8.3,
-        "Mercedes": 6.4,
-        "Porsche": 5.4,
-        "Acura": 2.5,
-        "Ford": 1.2,
-        "Aston": 1.2
+        "Ferrari": 15.9,
+        "BMW M4": 10.6,
+        "Porsche": 4.2,
+        "Corvette": 2.1,
+        "McLaren": 2.1,
+        "Mercedes": 2.1
       },
-      "last_seen_at": "2027-01-01T06:01:34.312302+00:00",
+      "last_seen_at": "2027-01-01T10:01:10.946498+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     }
