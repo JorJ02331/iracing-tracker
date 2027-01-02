@@ -1,54 +1,53 @@
 {
-  "updated_at": "2027-01-02T00:01:12.604481+00:00",
+  "updated_at": "2027-01-02T01:01:13.135195+00:00",
   "series": {
     "gt3-fixed": {
       "season_name": "GT3 Challenge Fixed by Fanatec - 2027 Season 1",
-      "subsession_id": "91184226",
-      "strength_of_field": 3509.0,
-      "splits_sampled": 4,
+      "subsession_id": "91186594",
+      "strength_of_field": 3968.0,
+      "splits_sampled": 5,
       "top_3": [
         "Corvette",
-        "BMW M4",
-        "Ferrari"
+        "Ferrari",
+        "BMW M4"
       ],
       "scores": {
-        "Corvette": 67.9,
-        "BMW M4": 19.8,
-        "Ferrari": 18.0,
-        "Mercedes": 17.5,
-        "McLaren": 11.5,
-        "Lamborghini": 6.8,
-        "Porsche": 6.3,
-        "Audi": 1.8,
-        "Ford": 1.0
+        "Corvette": 82.0,
+        "Ferrari": 25.3,
+        "BMW M4": 25.0,
+        "McLaren": 21.8,
+        "Mercedes": 21.1,
+        "Lamborghini": 6.6,
+        "Porsche": 5.6,
+        "Ford": 3.9,
+        "Audi": 3.5,
+        "Aston": 1.9
       },
-      "last_seen_at": "2027-01-01T23:01:19.717631+00:00",
+      "last_seen_at": "2027-01-02T01:01:13.135195+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
     "gt3-am": {
       "season_name": "GT3 Regional Tour by SensitHaptics - Americas - 2027 Season 1",
-      "subsession_id": "91183546",
-      "strength_of_field": 4511.0,
-      "splits_sampled": 5,
+      "subsession_id": "91187114",
+      "strength_of_field": 3191.0,
+      "splits_sampled": 2,
       "top_3": [
         "Audi",
         "Corvette",
-        "Mercedes"
+        "Porsche"
       ],
       "scores": {
-        "Audi": 74.6,
-        "Corvette": 52.8,
-        "Mercedes": 19.7,
-        "Porsche": 11.6,
-        "Lamborghini": 9.6,
-        "BMW M4": 9.0,
-        "McLaren": 6.6,
-        "Ferrari": 5.9,
-        "Ford": 5.2,
-        "Acura": 1.0
+        "Audi": 35.4,
+        "Corvette": 25.4,
+        "Porsche": 10.4,
+        "Ford": 6.6,
+        "Mercedes": 4.1,
+        "Acura": 3.2,
+        "Ferrari": 1.9,
+        "Lamborghini": 0.9
       },
-      "last_seen_at": "2027-01-01T22:01:13.468974+00:00",
+      "last_seen_at": "2027-01-02T01:01:13.135195+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
