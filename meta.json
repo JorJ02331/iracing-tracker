@@ -1,25 +1,28 @@
 {
-  "updated_at": "2027-01-02T10:01:11.617697+00:00",
+  "updated_at": "2027-01-02T11:01:11.833570+00:00",
   "series": {
     "gt3-fixed": {
       "season_name": "GT3 Challenge Fixed by Fanatec - 2027 Season 1",
-      "subsession_id": "91196891",
-      "strength_of_field": 981.0,
-      "splits_sampled": 1,
+      "subsession_id": "91196889",
+      "strength_of_field": 3150.0,
+      "splits_sampled": 3,
       "top_3": [
-        "Lamborghini",
-        "BMW M4",
+        "Corvette",
+        "Ferrari",
         "McLaren"
       ],
       "scores": {
-        "Lamborghini": 5.5,
-        "BMW M4": 4.0,
-        "McLaren": 2.5,
-        "Ferrari": 2.5,
-        "Porsche": 2.0,
-        "Acura": 1.0
+        "Corvette": 36.4,
+        "Ferrari": 28.4,
+        "McLaren": 11.6,
+        "Lamborghini": 8.3,
+        "BMW M4": 8.1,
+        "Porsche": 5.2,
+        "Mercedes": 3.7,
+        "Acura": 1.9,
+        "Ford": 1.6
       },
-      "last_seen_at": "2027-01-02T10:01:11.617697+00:00",
+      "last_seen_at": "2027-01-02T11:01:11.833570+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -43,7 +46,7 @@
         "BMW M4": 0.7,
         "Ferrari": 0.7
       },
-      "last_seen_at": "2027-01-02T10:01:11.617697+00:00",
+      "last_seen_at": "2027-01-02T11:01:11.833570+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -66,7 +69,7 @@
         "Lamborghini": 5.6,
         "Porsche": 2.3
       },
-      "last_seen_at": "2027-01-02T10:01:11.617697+00:00",
+      "last_seen_at": "2027-01-02T11:01:11.833570+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
@@ -90,22 +93,24 @@
         "McLaren": 1.6,
         "Ford": 0.5
       },
-      "last_seen_at": "2027-01-02T10:01:11.617697+00:00",
+      "last_seen_at": "2027-01-02T11:01:11.833570+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
     "imsa-open": {
       "season_name": "IMSA iRacing Series by GO Fast - 2027 Season 1",
-      "subsession_id": "91194820",
-      "strength_of_field": 2715.0,
+      "subsession_id": "91196471",
+      "strength_of_field": 2637.0,
       "splits_sampled": 1,
       "top_3": [
+        "McLaren",
         "Corvette"
       ],
       "scores": {
-        "Corvette": 1.4
+        "McLaren": 9.2,
+        "Corvette": 1.3
       },
-      "last_seen_at": "2027-01-02T09:01:11.722425+00:00",
+      "last_seen_at": "2027-01-02T11:01:11.833570+00:00",
       "rain_chance": null,
       "rain_slot_time": null
     },
